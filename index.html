@@ -14,6 +14,52 @@
       color: #fff;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .section-nav {
+      position: fixed;
+      z-index: 1;
+      top: 1.5rem;
+      right: 1.5rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .section-nav a {
+      display: grid;
+      width: 2rem;
+      height: 2rem;
+      place-items: center;
+    }
+
+    .section-nav a::before {
+      width: 0.65rem;
+      height: 0.65rem;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      content: "";
+      transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease;
+    }
+
+    .section-nav a:hover::before,
+    .section-nav a:focus-visible::before {
+      background: #fff;
+    }
+
+    .section-nav a[aria-current="location"]::before {
+      width: 0.85rem;
+      height: 0.85rem;
+      background: #fff;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
     .hero {
       min-height: 100vh;
       display: grid;
@@ -114,11 +160,16 @@
   </style>
 </head>
 <body>
+  <nav class="section-nav" aria-label="页面导航">
+    <a href="#home" aria-label="主页" aria-current="location"></a>
+    <a href="#projects" aria-label="项目"></a>
+    <a href="#links" aria-label="链接"></a>
+  </nav>
   <main>
-    <section class="hero" aria-label="主页">
+    <section class="hero" id="home" aria-label="主页">
       <img src="assets/profile/avatar_with_xyz.svg" alt="xyz-alt">
     </section>
-    <section class="projects" aria-labelledby="projects-title">
+    <section class="projects" id="projects" aria-labelledby="projects-title">
       <h1 id="projects-title">项目</h1>
       <div class="project-list">
         <article class="project-placeholder">
@@ -135,7 +186,7 @@
         </article>
       </div>
     </section>
-    <section class="links" aria-labelledby="links-title">
+    <section class="links" id="links" aria-labelledby="links-title">
       <h1 id="links-title">链接</h1>
       <div class="link-list">
         <a class="link-placeholder" href="https://example.com/">链接占位一</a>
@@ -144,5 +195,39 @@
       </div>
     </section>
   </main>
+  <script>
+    const sections = [...document.querySelectorAll("main > section")];
+    const navLinks = [...document.querySelectorAll(".section-nav a")];
+
+    function updateCurrentSection() {
+      const viewportCenter = window.innerHeight / 2;
+      const currentSection = sections.find((section) => {
+        const bounds = section.getBoundingClientRect();
+        return bounds.top <= viewportCenter && bounds.bottom > viewportCenter;
+      });
+
+      if (!currentSection) return;
+
+      navLinks.forEach((link) => {
+        if (link.hash === `#${currentSection.id}`) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    let updateScheduled = false;
+    window.addEventListener("scroll", () => {
+      if (updateScheduled) return;
+      updateScheduled = true;
+      window.requestAnimationFrame(() => {
+        updateCurrentSection();
+        updateScheduled = false;
+      });
+    }, { passive: true });
+
+    updateCurrentSection();
+  </script>
 </body>
 </html>
