@@ -183,7 +183,8 @@
     }
 
     /* 链接区 */
-    .links {
+    .links,
+    .more {
       box-sizing: border-box;
       min-height: 100vh;
       display: grid;
@@ -191,7 +192,8 @@
       padding: 10vh 10vw;
     }
 
-    .links h1 {
+    .links h1,
+    .more h1 {
       margin: 0 0 2rem;
       font-size: clamp(2rem, 5vw, 3.5rem);
     }
@@ -240,6 +242,7 @@
     <a href="#home" aria-label="主页" aria-current="location"><span class="nav-tooltip" aria-hidden="true">xyz</span></a>
     <a href="#projects" aria-label="项目"><span class="nav-tooltip" aria-hidden="true">项目</span></a>
     <a href="#links" aria-label="链接"><span class="nav-tooltip" aria-hidden="true">链接</span></a>
+    <a href="#more" aria-label="更多"><span class="nav-tooltip" aria-hidden="true">更多</span></a>
   </nav>
   <main>
     <section class="hero" id="home" aria-label="主页">
@@ -269,6 +272,9 @@
         <a class="link-placeholder" href="https://example.com/">链接占位二</a>
         <a class="link-placeholder" href="https://example.com/">链接占位三</a>
       </div>
+    </section>
+    <section class="more" id="more" aria-labelledby="more-title">
+      <h1 id="more-title">更多</h1>
     </section>
   </main>
   <script>
