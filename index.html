@@ -69,10 +69,35 @@
     }
 
     .section-nav a {
+      position: relative;
       display: grid;
       width: 2rem;
       height: 2rem;
       place-items: center;
+    }
+
+    .section-nav .nav-tooltip {
+      position: absolute;
+      top: 50%;
+      right: calc(100% + 0.5rem);
+      padding: 0.4rem 0.65rem;
+      border: 1px solid #444;
+      background: #111;
+      color: #fff;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(0.25rem, -50%);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+      pointer-events: none;
+    }
+
+    .section-nav a:hover .nav-tooltip,
+    .section-nav a:focus-visible .nav-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(0, -50%);
     }
 
     .section-nav a::before {
@@ -212,9 +237,9 @@
 <body>
   <div class="ripple-layer" aria-hidden="true"></div>
   <nav class="section-nav" aria-label="页面导航">
-    <a href="#home" aria-label="主页" aria-current="location"></a>
-    <a href="#projects" aria-label="项目"></a>
-    <a href="#links" aria-label="链接"></a>
+    <a href="#home" aria-label="主页" aria-current="location"><span class="nav-tooltip" aria-hidden="true">xyz</span></a>
+    <a href="#projects" aria-label="项目"><span class="nav-tooltip" aria-hidden="true">项目</span></a>
+    <a href="#links" aria-label="链接"><span class="nav-tooltip" aria-hidden="true">链接</span></a>
   </nav>
   <main>
     <section class="hero" id="home" aria-label="主页">
