@@ -32,11 +32,40 @@
     /* 右上角分节导航 */
     .section-nav {
       position: fixed;
-      z-index: 1;
+      z-index: 2;
       top: 1.5rem;
       right: 1.5rem;
       display: grid;
       gap: 0.5rem;
+    }
+
+    .ripple-layer {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .click-ripple {
+      position: absolute;
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid rgb(255 255 255 / 45%);
+      border-radius: 50%;
+      animation: click-ripple 700ms ease-out forwards;
+    }
+
+    @keyframes click-ripple {
+      from {
+        opacity: 0.8;
+        transform: translate(-50%, -50%) scale(0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(5);
+      }
     }
 
     .section-nav a {
@@ -67,6 +96,11 @@
     }
 
     /* 首屏与头像 */
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
     .hero {
       min-height: 100vh;
       display: grid;
@@ -176,6 +210,7 @@
   </style>
 </head>
 <body>
+  <div class="ripple-layer" aria-hidden="true"></div>
   <nav class="section-nav" aria-label="页面导航">
     <a href="#home" aria-label="主页" aria-current="location"></a>
     <a href="#projects" aria-label="项目"></a>
@@ -212,6 +247,20 @@
     </section>
   </main>
   <script>
+    const rippleLayer = document.querySelector(".ripple-layer");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    document.addEventListener("click", (event) => {
+      if (prefersReducedMotion.matches) return;
+
+      const ripple = document.createElement("span");
+      ripple.className = "click-ripple";
+      ripple.style.left = `${event.clientX}px`;
+      ripple.style.top = `${event.clientY}px`;
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+      rippleLayer.append(ripple);
+    });
+
     const sections = [...document.querySelectorAll("main > section")];
     const navLinks = [...document.querySelectorAll(".section-nav a")];
 
