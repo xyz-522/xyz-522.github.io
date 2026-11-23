@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>链接 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: Inter, "Noto Sans SC", sans-serif;
+    }
+
+    .social-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .social-link {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid #444;
+      background: #090909;
+      color: inherit;
+      font-size: 1.1rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .social-link:hover,
+    .social-link:focus-visible {
+      border-color: #fff;
+    }
+
+    .social-link:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .social-icon {
+      display: block;
+      width: 2.5rem;
+      height: 2.5rem;
+      flex: 0 0 auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .social-link {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="social-links" aria-label="社交平台链接">
+    <a class="social-link" href="https://example.com/" target="_blank" rel="noopener noreferrer">
+      <img class="social-icon" src="brand-bilibili.svg" alt="">
+      <span>bilibili</span>
+    </a>
+    <a class="social-link" href="https://example.com/" target="_blank" rel="noopener noreferrer">
+      <img class="social-icon" src="brand-youtube.svg" alt="">
+      <span>YouTube</span>
+    </a>
+    <a class="social-link" href="https://example.com/" target="_blank" rel="noopener noreferrer">
+      <img class="social-icon" src="brand-bluesky.svg" alt="">
+      <span>Bluesky</span>
+    </a>
+    <a class="social-link" href="https://example.com/" target="_blank" rel="noopener noreferrer">
+      <img class="social-icon" src="brand-steam.svg" alt="">
+      <span>Steam</span>
+    </a>
+    <a class="social-link" href="https://example.com/" target="_blank" rel="noopener noreferrer">
+      <img class="social-icon" src="mail.svg" alt="">
+      <span>E-mail</span>
+    </a>
+  </section>
+  <script>
+    const socialLinks = document.querySelector(".social-links");
+    let resizeScheduled = false;
+
+    function sendSocialLinksHeight() {
+      window.parent.postMessage({
+        type: "links-frame:resize",
+        height: socialLinks.scrollHeight
+      }, "*");
+    }
+
+    function scheduleSocialLinksHeight() {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      window.requestAnimationFrame(() => {
+        resizeScheduled = false;
+        sendSocialLinksHeight();
+      });
+    }
+
+    new ResizeObserver(scheduleSocialLinksHeight).observe(socialLinks);
+    window.addEventListener("resize", scheduleSocialLinksHeight);
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+
+      const message = event.data;
+      if (!message || message.type !== "links-frame:request-size") return;
+
+      scheduleSocialLinksHeight();
+    });
+    sendSocialLinksHeight();
+  </script>
+</body>
+</html>

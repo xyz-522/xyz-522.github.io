@@ -240,7 +240,8 @@
 
     .games-frame,
     .tools-frame,
-    .other-frame {
+    .other-frame,
+    .links-frame {
       display: block;
       width: 100%;
       height: auto;
@@ -252,28 +253,10 @@
     @supports (frame-sizing: content-height) {
       .games-frame,
       .tools-frame,
-      .other-frame {
+      .other-frame,
+      .links-frame {
         frame-sizing: content-height;
       }
-    }
-
-    .link-list {
-      display: grid;
-      gap: 1rem;
-      max-width: 40rem;
-    }
-
-    .link-placeholder {
-      display: block;
-      padding: 1.25rem 1.5rem;
-      border: 1px solid #444;
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .link-placeholder:hover,
-    .link-placeholder:focus-visible {
-      border-color: #fff;
     }
 
   </style>
@@ -303,19 +286,15 @@
     </section>
     <section class="links" id="links" aria-labelledby="links-title">
       <h1 id="links-title">链接</h1>
-      <div class="link-list">
-        <a class="link-placeholder" href="https://example.com/">Test enGlish content link</a>
-        <a class="link-placeholder" href="https://example.com/">链接占位二</a>
-        <a class="link-placeholder" href="https://example.com/">链接占位三</a>
-      </div>
+      <iframe class="links-frame" src="sub-pages/links/links.html" title="社交平台链接"></iframe>
     </section>
     <section class="more" id="more" aria-labelledby="more-title">
       <h1 id="more-title">更多</h1>
     </section>
   </main>
   <script>
-    // ===== 项目子页面 iframe 高度自适应 =====
-    const projectFrames = [
+    // ===== 子页面 iframe 高度自适应 =====
+    const autoHeightFrames = [
       {
         frame: document.querySelector(".games-frame"),
         requestType: "games-frame:request-size",
@@ -330,21 +309,26 @@
         frame: document.querySelector(".other-frame"),
         requestType: "other-frame:request-size",
         resizeType: "other-frame:resize"
+      },
+      {
+        frame: document.querySelector(".links-frame"),
+        requestType: "links-frame:request-size",
+        resizeType: "links-frame:resize"
       }
     ];
 
     if (!CSS.supports("frame-sizing: content-height")) {
       window.addEventListener("message", (event) => {
-        const project = projectFrames.find(({ frame }) => event.source === frame.contentWindow);
-        if (!project) return;
+        const contentFrame = autoHeightFrames.find(({ frame }) => event.source === frame.contentWindow);
+        if (!contentFrame) return;
         const message = event.data;
-        if (!message || message.type !== project.resizeType) return;
+        if (!message || message.type !== contentFrame.resizeType) return;
         if (!Number.isFinite(message.height) || message.height < 0) return;
 
-        project.frame.style.height = `${Math.ceil(message.height)}px`;
+        contentFrame.frame.style.height = `${Math.ceil(message.height)}px`;
       });
 
-      projectFrames.forEach(({ frame, requestType }) => {
+      autoHeightFrames.forEach(({ frame, requestType }) => {
         const requestFrameHeight = () => {
           frame.contentWindow.postMessage({ type: requestType }, "*");
         };
