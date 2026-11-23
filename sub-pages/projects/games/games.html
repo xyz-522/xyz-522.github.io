@@ -29,6 +29,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
       gap: 1.25rem;
+      padding: 1rem;
     }
 
     .game-card {
@@ -40,6 +41,12 @@
       background: #090909;
       color: inherit;
       text-decoration: none;
+      transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transform-origin: center;
+      transition: border-color 0.2s ease;
+    }
+
+    .game-card.is-tilting {
       transition: border-color 0.2s ease;
     }
 
@@ -54,12 +61,41 @@
     }
 
     .game-cover {
+      position: relative;
       display: block;
       width: 100%;
       aspect-ratio: 16 / 9;
+      overflow: hidden;
       background: #141414;
+    }
+
+    .game-background,
+    .game-title {
+      position: absolute;
+      inset: -0.8rem;
+      display: block;
+      width: calc(100% + 1.6rem);
+      height: calc(100% + 1.6rem);
       filter: invert(1);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .game-background {
+      object-fit: cover;
+      transform: translate(
+        calc(var(--parallax-x, 0) * -0.45px),
+        calc(var(--parallax-y, 0) * -0.45px)
+      ) scale(1.04);
+    }
+
+    .game-title {
       object-fit: contain;
+      transform: translate(
+        calc(var(--parallax-x, 0) * 1px),
+        calc(var(--parallax-y, 0) * 1px)
+      ) scale(0.9);
+      transition: transform 0.12s linear;
     }
 
     .game-content {
@@ -124,7 +160,10 @@
   <main>
     <section class="game-list" aria-label="游戏项目列表">
       <a class="game-card" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
-        <img class="game-cover" src="../../avatar/avatar.svg" alt="游戏占位一标题图片">
+        <div class="game-cover" aria-label="游戏占位一封面">
+          <img class="game-background" src="../../avatar/avatar.svg" alt="">
+          <img class="game-title" src="../../avatar/xyz.svg" alt="游戏占位一标题">
+        </div>
         <div class="game-content">
           <h2>游戏名称占位一</h2>
           <p class="game-description">在这里补充游戏的背景设定、核心玩法与特色内容。</p>
@@ -138,7 +177,10 @@
       </a>
 
       <a class="game-card" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
-        <img class="game-cover" src="../../avatar/avatar.svg" alt="游戏占位二标题图片">
+        <div class="game-cover" aria-label="游戏占位二封面">
+          <img class="game-background" src="../../avatar/avatar.svg" alt="">
+          <img class="game-title" src="../../avatar/xyz.svg" alt="游戏占位二标题">
+        </div>
         <div class="game-content">
           <h2>游戏名称占位二</h2>
           <p class="game-description">在这里补充游戏的背景设定、核心玩法与特色内容。</p>
@@ -151,7 +193,10 @@
       </a>
 
       <a class="game-card" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
-        <img class="game-cover" src="../../avatar/avatar.svg" alt="游戏占位三标题图片">
+        <div class="game-cover" aria-label="游戏占位三封面">
+          <img class="game-background" src="../../avatar/avatar.svg" alt="">
+          <img class="game-title" src="../../avatar/xyz.svg" alt="游戏占位三标题">
+        </div>
         <div class="game-content">
           <h2>游戏名称占位三</h2>
           <p class="game-description">在这里补充游戏的背景设定、核心玩法与特色内容。</p>
@@ -200,6 +245,60 @@
       scheduleGameListHeight();
     });
     sendGameListHeight();
+
+    // ===== 卡片跟随鼠标倾斜 =====
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.querySelectorAll(".game-card").forEach((card) => {
+        const tilt = { x: 0, y: 0, targetX: 0, targetY: 0, frame: 0 };
+
+        function updateTilt() {
+          tilt.x += (tilt.targetX - tilt.x) * 0.18;
+          tilt.y += (tilt.targetY - tilt.y) * 0.18;
+
+          card.style.setProperty("--tilt-x", `${tilt.x}deg`);
+          card.style.setProperty("--tilt-y", `${tilt.y}deg`);
+          card.style.setProperty("--parallax-x", `${tilt.y * 2.5}`);
+          card.style.setProperty("--parallax-y", `${tilt.x * 2.5}`);
+
+          if (Math.abs(tilt.targetX - tilt.x) > 0.01 ||
+              Math.abs(tilt.targetY - tilt.y) > 0.01) {
+            tilt.frame = window.requestAnimationFrame(updateTilt);
+          } else {
+            tilt.x = tilt.targetX;
+            tilt.y = tilt.targetY;
+            card.style.setProperty("--tilt-x", `${tilt.x}deg`);
+            card.style.setProperty("--tilt-y", `${tilt.y}deg`);
+            card.style.setProperty("--parallax-x", `${tilt.y * 2.5}`);
+            card.style.setProperty("--parallax-y", `${tilt.x * 2.5}`);
+            tilt.frame = 0;
+          }
+        }
+
+        function startTiltAnimation() {
+          if (!tilt.frame) tilt.frame = window.requestAnimationFrame(updateTilt);
+        }
+
+        card.addEventListener("pointermove", (event) => {
+          if (event.pointerType !== "mouse") return;
+
+          const bounds = card.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+          const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+
+          tilt.targetX = -y * 8;
+          tilt.targetY = x * 8;
+          card.classList.add("is-tilting");
+          startTiltAnimation();
+        });
+
+        card.addEventListener("pointerleave", () => {
+          tilt.targetX = 0;
+          tilt.targetY = 0;
+          card.classList.remove("is-tilting");
+          startTiltAnimation();
+        });
+      });
+    }
   </script>
 </body>
 </html>
