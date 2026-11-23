@@ -184,6 +184,27 @@
     .projects {
       box-sizing: border-box;
       min-height: 100vh;
+      padding-top: 10vh;
+    }
+
+    .projects h1,
+    .projects h2 {
+      width: min(100% - 3rem, 72rem);
+      margin-right: auto;
+      margin-left: auto;
+    }
+
+    .projects h1 {
+      margin-top: 0;
+      margin-bottom: 0.75rem;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .projects h2 {
+      margin-top: 0;
+      margin-bottom: 1.25rem;
+      color: #bbb;
+      font-size: clamp(1.25rem, 3vw, 2rem);
     }
 
     .games-frame {
@@ -244,7 +265,9 @@
         <iframe class="avatar-frame" src="sub-pages/avatar/avatar.html" title="xyz"></iframe>
       </a>
     </section>
-    <section class="projects" id="projects" aria-label="项目">
+    <section class="projects" id="projects" aria-labelledby="projects-title">
+      <h1 id="projects-title">项目</h1>
+      <h2>游戏</h2>
       <iframe class="games-frame" src="sub-pages/projects/games/games.html" title="游戏项目"></iframe>
     </section>
     <section class="links" id="links" aria-labelledby="links-title">

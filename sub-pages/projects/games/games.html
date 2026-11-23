@@ -13,7 +13,6 @@
     }
 
     body {
-      min-height: 100vh;
       margin: 0;
       background: #000;
       color: #fff;
@@ -23,29 +22,7 @@
     main {
       width: min(100% - 3rem, 72rem);
       margin: 0 auto;
-      padding: 2rem 0 4rem;
-    }
-
-    .back-link {
-      display: inline-block;
-      margin-bottom: 3rem;
-      color: #bbb;
-      text-decoration: none;
-    }
-
-    .back-link:hover,
-    .back-link:focus-visible {
-      color: #fff;
-    }
-
-    h1 {
-      margin: 0 0 0.75rem;
-      font-size: clamp(2rem, 5vw, 3.5rem);
-    }
-
-    .intro {
-      margin: 0 0 2.5rem;
-      color: #aaa;
+      padding: 0 0 4rem;
     }
 
     .game-list {
@@ -124,10 +101,6 @@
 </head>
 <body>
   <main>
-    <a class="back-link" href="../../../index.html">← 返回主页</a>
-    <h1>游戏项目</h1>
-    <p class="intro">浏览游戏项目简介，点击卡片前往 Steam 商店。</p>
-
     <section class="game-list" aria-label="游戏项目列表">
       <a class="game-card" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
         <svg class="game-cover" viewBox="0 0 640 360" role="img" aria-label="游戏占位一标题图片">
