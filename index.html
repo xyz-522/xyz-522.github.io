@@ -49,13 +49,7 @@
     }
 
     html {
-      scroll-behavior: smooth;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
+      scroll-behavior: auto;
     }
 
     /* 右上角分节导航 */
@@ -451,6 +445,7 @@
     }
 
     const themeToggle = document.querySelector(".theme-toggle");
+    const navLinks = [...document.querySelectorAll(".section-nav a")];
     let currentTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
 
     function sendThemeToFrame(frame) {
@@ -492,7 +487,73 @@
 
     // ===== 导航栏当前章节高亮 =====
     const sections = [...document.querySelectorAll("main > section")];
-    const navLinks = [...document.querySelectorAll(".section-nav a")];
+    let navigationAnimationFrame = 0;
+
+    function cancelNavigationScroll() {
+      if (!navigationAnimationFrame) return;
+      window.cancelAnimationFrame(navigationAnimationFrame);
+      navigationAnimationFrame = 0;
+    }
+
+    function scrollToSection(target) {
+      cancelNavigationScroll();
+      const startY = window.scrollY;
+
+      if (prefersReducedMotion.matches) {
+        window.scrollTo(0, startY + target.getBoundingClientRect().top);
+        return;
+      }
+
+      const startTime = performance.now();
+      const duration = 700;
+
+      function animateScroll(timestamp) {
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        const easing = progress < 0.5
+          ? 2 * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        const destination = window.scrollY + target.getBoundingClientRect().top;
+        window.scrollTo(0, startY + (destination - startY) * easing);
+
+        if (progress < 1) {
+          navigationAnimationFrame = window.requestAnimationFrame(animateScroll);
+        } else {
+          window.scrollTo(0, window.scrollY + target.getBoundingClientRect().top);
+          navigationAnimationFrame = 0;
+        }
+      }
+
+      navigationAnimationFrame = window.requestAnimationFrame(animateScroll);
+    }
+
+    navLinks.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const target = document.getElementById(link.hash.slice(1));
+        if (!target) return;
+
+        event.preventDefault();
+        if (window.location.protocol !== "file:" && window.location.hash !== link.hash) {
+          window.history.pushState(null, "", link.hash);
+        }
+        scrollToSection(target);
+      });
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (event.target instanceof Element && event.target.closest(".theme-toggle")) return;
+      cancelNavigationScroll();
+    }, true);
+    window.addEventListener("wheel", cancelNavigationScroll, { passive: true });
+    window.addEventListener("touchstart", cancelNavigationScroll, { passive: true });
+    window.addEventListener("keydown", (event) => {
+      if (!["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) return;
+      if (event.target instanceof Element && event.target.closest(".theme-toggle")) return;
+      cancelNavigationScroll();
+    });
+    window.addEventListener("popstate", () => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target) scrollToSection(target);
+    });
 
     function updateCurrentSection() {
       const viewportCenter = window.innerHeight / 2;
