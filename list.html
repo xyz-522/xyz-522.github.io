@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>list - xyz</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: Inter, "Noto Sans SC", sans-serif;
+    }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      display: grid;
+      align-content: start;
+      width: 14rem;
+      height: 100vh;
+      height: 100dvh;
+      gap: 1.25rem;
+      padding: 1.5rem 0 1rem;
+      border-right: 1px solid #333;
+      background: #090909;
+    }
+
+    .sidebar-avatar {
+      display: block;
+      margin-left: 2.5rem;
+      width: calc(100% - 5em);
+      height: auto;
+      filter: invert(1);
+    }
+
+    .sidebar-nav {
+      display: grid;
+    }
+
+    .sidebar-button {
+      width: 100%;
+      border: 0;
+      padding: 0.25rem 1rem;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sidebar-button:hover,
+    .sidebar-button:focus-visible {
+      background: #1a1a1a;
+    }
+
+    .sidebar-button[aria-pressed="true"] {
+      background: #fff;
+      color: #000;
+      font-weight: 600;
+    }
+
+    .sidebar-button:focus-visible {
+      outline: 2px solid #ccc;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 24rem) {
+      .sidebar {
+        width: min(14rem, 75vw);
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar" aria-label="侧边栏">
+    <img class="sidebar-avatar" src="assets/profile/avatar_with_xyz.svg" alt="xyz">
+    <nav class="sidebar-nav" aria-label="分类">
+      <button class="sidebar-button" type="button" aria-pressed="false">项目</button>
+      <button class="sidebar-button" type="button" aria-pressed="false">笔记</button>
+      <button class="sidebar-button" type="button" aria-pressed="false">媒体库</button>
+      <button class="sidebar-button" type="button" aria-pressed="false">链接</button>
+    </nav>
+  </aside>
+  <script>
+    const sidebarButtons = document.querySelectorAll(".sidebar-button");
+
+    sidebarButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        sidebarButtons.forEach((item) => {
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+      });
+    });
+  </script>
+</body>
+</html>
