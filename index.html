@@ -132,17 +132,17 @@
       place-items: center;
     }
 
-    img {
+    .hero-avatar {
       display: block;
       width: 20vw;
       height: 20vh;
-      object-fit: contain;
       filter: invert(1);
+      border: 0;
     }
 
     /* 头像滚动缩放动画 */
     @supports (animation-timeline: scroll()) {
-      .hero img {
+      .hero-avatar {
         position: fixed;
         top: 50%;
         left: 50%;
@@ -246,7 +246,7 @@
   </nav>
   <main>
     <section class="hero" id="home" aria-label="主页">
-      <img src="assets/profile/avatar_with_xyz.svg" alt="xyz-alt">
+      <iframe class="hero-avatar" src="sub-pages/avatar/avatar.html" title="xyz"></iframe>
     </section>
     <section class="projects" id="projects" aria-labelledby="projects-title">
       <h1 id="projects-title">项目</h1>
