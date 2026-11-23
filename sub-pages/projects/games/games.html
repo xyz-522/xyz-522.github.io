@@ -20,9 +20,9 @@
     }
 
     main {
-      width: min(100% - 3rem, 72rem);
-      margin: 0 auto;
-      padding: 0 0 4rem;
+      width: 100%;
+      margin: 0;
+      padding: 0;
     }
 
     .game-list {
@@ -58,6 +58,9 @@
       display: block;
       width: 100%;
       aspect-ratio: 16 / 9;
+      background: #141414;
+      filter: invert(1);
+      object-fit: contain;
     }
 
     .game-content {
@@ -103,19 +106,7 @@
   <main>
     <section class="game-list" aria-label="游戏项目列表">
       <a class="game-card" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
-        <svg class="game-cover" viewBox="0 0 640 360" role="img" aria-label="游戏占位一标题图片">
-          <defs>
-            <linearGradient id="cover-one" x1="0" y1="0" x2="1" y2="1">
-              <stop stop-color="#173f46" />
-              <stop offset="1" stop-color="#10202b" />
-            </linearGradient>
-          </defs>
-          <rect width="640" height="360" fill="url(#cover-one)" />
-          <circle cx="500" cy="90" r="115" fill="#6fc8b2" opacity=".22" />
-          <path d="M0 300 180 190l120 95 120-125 220 160v40H0Z" fill="#071317" opacity=".75" />
-          <text x="40" y="75" fill="#d7fff4" font-size="22" font-family="sans-serif" letter-spacing="5">GAME PROJECT 01</text>
-          <text x="40" y="300" fill="#fff" font-size="38" font-family="sans-serif">TITLE IMAGE</text>
-        </svg>
+        <img class="game-cover" src="../../avatar/avatar.svg" alt="游戏占位一标题图片">
         <div class="game-content">
           <h2>游戏名称占位一</h2>
           <p class="game-description">在这里补充游戏的背景设定、核心玩法与特色内容。</p>
@@ -128,19 +119,7 @@
       </a>
 
       <a class="game-card" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
-        <svg class="game-cover" viewBox="0 0 640 360" role="img" aria-label="游戏占位二标题图片">
-          <defs>
-            <linearGradient id="cover-two" x1="0" y1="0" x2="1" y2="1">
-              <stop stop-color="#49344f" />
-              <stop offset="1" stop-color="#1b1730" />
-            </linearGradient>
-          </defs>
-          <rect width="640" height="360" fill="url(#cover-two)" />
-          <circle cx="475" cy="170" r="135" fill="#d5a5ec" opacity=".2" />
-          <path d="m0 325 145-110 110 75 110-145 275 175v40H0Z" fill="#110d1b" opacity=".78" />
-          <text x="40" y="75" fill="#f3ddff" font-size="22" font-family="sans-serif" letter-spacing="5">GAME PROJECT 02</text>
-          <text x="40" y="300" fill="#fff" font-size="38" font-family="sans-serif">TITLE IMAGE</text>
-        </svg>
+        <img class="game-cover" src="../../avatar/avatar.svg" alt="游戏占位二标题图片">
         <div class="game-content">
           <h2>游戏名称占位二</h2>
           <p class="game-description">在这里补充游戏的背景设定、核心玩法与特色内容。</p>
@@ -153,19 +132,7 @@
       </a>
 
       <a class="game-card" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
-        <svg class="game-cover" viewBox="0 0 640 360" role="img" aria-label="游戏占位三标题图片">
-          <defs>
-            <linearGradient id="cover-three" x1="0" y1="0" x2="1" y2="1">
-              <stop stop-color="#57432b" />
-              <stop offset="1" stop-color="#211b13" />
-            </linearGradient>
-          </defs>
-          <rect width="640" height="360" fill="url(#cover-three)" />
-          <circle cx="505" cy="115" r="110" fill="#f0c77b" opacity=".2" />
-          <path d="M0 310 180 190l120 95 120-125 220 160v40H0Z" fill="#151109" opacity=".8" />
-          <text x="40" y="75" fill="#fff0cf" font-size="22" font-family="sans-serif" letter-spacing="5">GAME PROJECT 03</text>
-          <text x="40" y="300" fill="#fff" font-size="38" font-family="sans-serif">TITLE IMAGE</text>
-        </svg>
+        <img class="game-cover" src="../../avatar/avatar.svg" alt="游戏占位三标题图片">
         <div class="game-content">
           <h2>游戏名称占位三</h2>
           <p class="game-description">在这里补充游戏的背景设定、核心玩法与特色内容。</p>

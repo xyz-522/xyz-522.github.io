@@ -180,41 +180,8 @@
       }
     }
 
-    /* 项目区 */
-    .projects {
-      box-sizing: border-box;
-      min-height: 100vh;
-      padding-top: 10vh;
-    }
-
-    .projects h1,
-    .projects h2 {
-      width: min(100% - 3rem, 72rem);
-      margin-right: auto;
-      margin-left: auto;
-    }
-
-    .projects h1 {
-      margin-top: 0;
-      margin-bottom: 0.75rem;
-      font-size: clamp(2rem, 5vw, 3.5rem);
-    }
-
-    .projects h2 {
-      margin-top: 0;
-      margin-bottom: 1.25rem;
-      color: #bbb;
-      font-size: clamp(1.25rem, 3vw, 2rem);
-    }
-
-    .games-frame {
-      display: block;
-      width: 100%;
-      height: 100vh;
-      border: 0;
-    }
-
-    /* 链接区 */
+    /* 页面分节布局 */
+    .projects,
     .links,
     .more {
       box-sizing: border-box;
@@ -224,10 +191,30 @@
       padding: 10vh 10vw;
     }
 
+    .projects h1,
     .links h1,
     .more h1 {
       margin: 0 0 2rem;
       font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .projects h1 {
+      margin-bottom: 0.75rem;
+    }
+
+    .projects h2 {
+      margin: 0 0 2rem;
+      color: #bbb;
+      font-size: clamp(1.25rem, 3vw, 2rem);
+    }
+
+    .games-frame {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      align-self: start;
+      border: 0;
     }
 
     .link-list {
@@ -284,16 +271,38 @@
   </main>
   <script>
     const gamesFrame = document.querySelector(".games-frame");
+    let gamesListObserver;
+
     function resizeGamesFrame() {
       const frameDocument = gamesFrame.contentDocument;
       if (!frameDocument) return;
 
-      gamesFrame.style.height = "0px";
-      gamesFrame.style.height = `${frameDocument.documentElement.scrollHeight}px`;
+      const gameList = frameDocument.querySelector(".game-list");
+      if (!gameList) return;
+
+      gamesFrame.style.height = `${Math.ceil(gameList.scrollHeight)}px`;
     }
 
-    gamesFrame.addEventListener("load", resizeGamesFrame);
-    window.addEventListener("resize", resizeGamesFrame);
+    function scheduleGamesFrameResize() {
+      window.requestAnimationFrame(resizeGamesFrame);
+    }
+
+    function observeGamesList() {
+      const frameDocument = gamesFrame.contentDocument;
+      if (!frameDocument) return;
+
+      const gameList = frameDocument.querySelector(".game-list");
+      if (!gameList) return;
+
+      if (gamesListObserver) gamesListObserver.disconnect();
+      gamesListObserver = new gamesFrame.contentWindow.ResizeObserver(scheduleGamesFrameResize);
+      gamesListObserver.observe(gameList);
+      scheduleGamesFrameResize();
+    }
+
+    gamesFrame.addEventListener("load", observeGamesList);
+    window.addEventListener("resize", scheduleGamesFrameResize);
+    observeGamesList();
 
     const rippleLayer = document.querySelector(".ripple-layer");
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
