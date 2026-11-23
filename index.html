@@ -56,26 +56,46 @@
     .section-nav {
       position: fixed;
       z-index: 2;
-      top: 1.5rem;
+      top: 5.75rem;
       right: 1.5rem;
       display: grid;
       gap: 0.5rem;
     }
 
     .theme-toggle {
-      position: relative;
-      display: grid;
-      width: 2rem;
-      height: 2rem;
-      padding: 0;
-      place-items: center;
-      border: 0;
-      border-radius: 50%;
+      position: fixed;
+      z-index: 2;
+      top: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.2rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
       background: transparent;
       color: var(--foreground);
-      font: inherit;
-      font-size: 1.35rem;
       cursor: pointer;
+    }
+
+    .theme-toggle::before {
+      position: absolute;
+      z-index: 0;
+      top: 0.2rem;
+      left: 50%;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: var(--foreground);
+      content: "";
+      pointer-events: none;
+      transform: translateX(-50%);
+      transition: transform 0.25s ease;
+    }
+
+    .theme-toggle[data-theme="light"]::before {
+      transform: translate(-50%, calc(1.5rem + 0.15rem));
     }
 
     .theme-toggle:hover {
@@ -85,6 +105,35 @@
     .theme-toggle:focus-visible {
       outline: 2px solid var(--foreground);
       outline-offset: 2px;
+    }
+
+    .theme-icon {
+      display: grid;
+      width: 1.5rem;
+      height: 1.5rem;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      line-height: 1;
+      opacity: 0.65;
+      position: relative;
+      z-index: 1;
+      transform: scale(0.9);
+      transition: color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .theme-toggle[data-theme="light"] .theme-icon-light,
+    .theme-toggle[data-theme="dark"] .theme-icon-dark {
+      color: var(--page-background);
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .theme-toggle::before,
+      .theme-icon {
+        transition: none;
+      }
     }
 
     .ripple-layer {
@@ -142,9 +191,7 @@
     }
 
     .section-nav a:hover .nav-tooltip,
-    .section-nav a:focus-visible .nav-tooltip,
-    .section-nav .theme-toggle:hover .nav-tooltip,
-    .section-nav .theme-toggle:focus-visible .nav-tooltip {
+    .section-nav a:focus-visible .nav-tooltip {
       opacity: 1;
       visibility: visible;
       transform: translate(0, -50%);
@@ -316,11 +363,11 @@
 </head>
 <body>
   <div class="ripple-layer" aria-hidden="true"></div>
+  <button class="theme-toggle" type="button" data-theme="dark" aria-label="切换到亮色模式" aria-pressed="false">
+    <span class="theme-icon theme-icon-dark" aria-hidden="true">☾</span>
+    <span class="theme-icon theme-icon-light" aria-hidden="true">☀</span>
+  </button>
   <nav class="section-nav" aria-label="页面导航">
-    <button class="theme-toggle" type="button" aria-label="切换到亮色模式" aria-pressed="false">
-      <span class="theme-icon" aria-hidden="true">☼</span>
-      <span class="nav-tooltip" aria-hidden="true">切换明暗模式</span>
-    </button>
     <a href="#home" aria-label="主页" aria-current="location"><span class="nav-tooltip" aria-hidden="true">xyz</span></a>
     <a href="#projects" aria-label="项目"><span class="nav-tooltip" aria-hidden="true">项目</span></a>
     <a href="#links" aria-label="链接"><span class="nav-tooltip" aria-hidden="true">链接</span></a>
@@ -398,7 +445,6 @@
     }
 
     const themeToggle = document.querySelector(".theme-toggle");
-    const themeIcon = themeToggle.querySelector(".theme-icon");
     let currentTheme = "dark";
 
     function sendThemeToFrame(frame) {
@@ -408,9 +454,9 @@
     function setTheme(theme) {
       currentTheme = theme;
       document.documentElement.dataset.theme = theme;
+      themeToggle.dataset.theme = theme;
       themeToggle.setAttribute("aria-label", theme === "dark" ? "切换到亮色模式" : "切换到暗色模式");
       themeToggle.setAttribute("aria-pressed", String(theme === "light"));
-      themeIcon.textContent = theme === "dark" ? "☼" : "☾";
       autoHeightFrames.forEach(({ frame }) => sendThemeToFrame(frame));
     }
 
