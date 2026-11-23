@@ -4,6 +4,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    const requestedTheme = new URLSearchParams(window.location.search).get("theme");
+    if (requestedTheme === "light" || requestedTheme === "dark") {
+      document.documentElement.dataset.theme = requestedTheme;
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="sub-pages/avatar/avatar.svg">
   <title>profile - xyz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -445,7 +451,7 @@
     }
 
     const themeToggle = document.querySelector(".theme-toggle");
-    let currentTheme = "dark";
+    let currentTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
 
     function sendThemeToFrame(frame) {
       frame.contentWindow.postMessage({ type: "theme:change", theme: currentTheme }, "*");
@@ -464,9 +470,9 @@
       setTheme(currentTheme === "dark" ? "light" : "dark");
     });
 
+    setTheme(currentTheme);
     autoHeightFrames.forEach(({ frame }) => {
       frame.addEventListener("load", () => sendThemeToFrame(frame));
-      sendThemeToFrame(frame);
     });
 
     // ===== 页面点击水波纹效果 =====
