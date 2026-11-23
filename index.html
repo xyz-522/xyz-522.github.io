@@ -5,16 +5,61 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
-    // ===== 根据页面参数设置首屏主题与语言 =====
+    // ===== 根据页面参数和本地设置确定首屏主题与语言 =====
     const pageParameters = new URLSearchParams(window.location.search);
     const requestedTheme = pageParameters.get("theme");
     const requestedLanguage = pageParameters.get("lang");
-    if (requestedTheme === "light" || requestedTheme === "dark") {
-      document.documentElement.dataset.theme = requestedTheme;
+
+    function readPreference(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "SecurityError") {
+          console.error(`Unable to read saved preference "${key}".`, error);
+          return null;
+        }
+        throw error;
+      }
     }
-    if (requestedLanguage === "zh" || requestedLanguage === "en") {
-      document.documentElement.dataset.lang = requestedLanguage;
+
+    function resolvePreference(requested, key, validValues, fallback) {
+      if (validValues.includes(requested)) return requested;
+
+      const saved = readPreference(key);
+      if (saved === null) return fallback;
+      if (validValues.includes(saved)) return saved;
+
+      console.warn(`Ignoring invalid saved preference "${key}".`);
+      return fallback;
     }
+
+    function savePreference(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (error) {
+        if (error instanceof DOMException &&
+            (error.name === "SecurityError" || error.name === "QuotaExceededError")) {
+          console.error(`Unable to save preference "${key}".`, error);
+          return;
+        }
+        throw error;
+      }
+    }
+
+    const initialTheme = resolvePreference(
+      requestedTheme,
+      "xyz-profile-theme",
+      ["light", "dark"],
+      "dark"
+    );
+    const initialLanguage = resolvePreference(
+      requestedLanguage,
+      "xyz-profile-language",
+      ["zh", "en"],
+      "zh"
+    );
+    document.documentElement.dataset.theme = initialTheme;
+    document.documentElement.dataset.lang = initialLanguage;
   </script>
   <link rel="icon" type="image/svg+xml" href="sub-pages/avatar/avatar.svg">
   <title data-en="Profile - xyz">个人主页 - xyz</title>
@@ -544,11 +589,15 @@
     }
 
     themeToggle.addEventListener("click", () => {
-      setTheme(currentTheme === "dark" ? "light" : "dark");
+      const nextTheme = currentTheme === "dark" ? "light" : "dark";
+      setTheme(nextTheme);
+      savePreference("xyz-profile-theme", nextTheme);
     });
 
     languageToggle.addEventListener("click", () => {
-      setLanguage(currentLanguage === "zh" ? "en" : "zh");
+      const nextLanguage = currentLanguage === "zh" ? "en" : "zh";
+      setLanguage(nextLanguage);
+      savePreference("xyz-profile-language", nextLanguage);
     });
 
     setTheme(currentTheme);
