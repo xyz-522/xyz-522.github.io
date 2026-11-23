@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
+    // ===== 读取页面参数 =====
     const listPageParameters = new URLSearchParams(window.location.search);
     const requestedListTheme = listPageParameters.get("theme");
     const requestedListLanguage = listPageParameters.get("lang");
-    const listSections = ["projects", "notes", "media", "links"];
-    const requestedListSection = listPageParameters.get("section");
 
+    // ===== 本地偏好读写 =====
     function readListPreference(key) {
       try {
         return window.localStorage.getItem(key);
@@ -46,6 +46,7 @@
       }
     }
 
+    // ===== 设置首屏主题和语言 =====
     document.documentElement.dataset.theme = resolveListPreference(
       requestedListTheme,
       "xyz-list-theme",
@@ -58,9 +59,6 @@
       ["zh", "en"],
       "zh"
     );
-    document.documentElement.dataset.section = listSections.includes(requestedListSection)
-      ? requestedListSection
-      : listSections[0];
   </script>
   <link rel="icon" type="image/svg+xml" href="sub-pages/avatar/avatar.svg">
   <title data-en="List - xyz">list - xyz</title>
@@ -322,7 +320,7 @@
       </button>
     </div>
     <nav class="sidebar-nav" aria-label="分类" data-en-aria-label="Categories">
-      <button class="sidebar-button" type="button" aria-pressed="true" data-section="projects" data-en="Projects">项目</button>
+      <button class="sidebar-button" type="button" aria-pressed="false" data-section="projects" data-en="Projects">项目</button>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="notes" data-en="Notes">笔记</button>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="media" data-en="Media">媒体库</button>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="links" data-en="Links">链接</button>
@@ -332,6 +330,7 @@
     <iframe class="projects-frame" src="sub-pages/projects/projects.html" title="项目列表" data-en-title="Project list"></iframe>
   </main>
   <script>
+    // ===== 元素引用与页面状态 =====
     const listThemeToggle = document.querySelector(".theme-toggle");
     const listLanguageToggle = document.querySelector(".language-toggle");
     const projectsFrame = document.querySelector(".projects-frame");
@@ -339,6 +338,7 @@
     let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
 
+    // ===== 项目子页面同步与高度自适应 =====
     function sendListThemeToProjectsFrame() {
       projectsFrame.contentWindow.postMessage({ type: "theme:change", theme: currentListTheme }, "*");
     }
@@ -347,6 +347,29 @@
       projectsFrame.contentWindow.postMessage({ type: "language:change", language: currentListLanguage }, "*");
     }
 
+    function syncProjectsFrame() {
+      sendListThemeToProjectsFrame();
+      sendListLanguageToProjectsFrame();
+      if (!supportsProjectsFrameSizing) {
+        projectsFrame.contentWindow.postMessage({ type: "projects-page:request-size" }, "*");
+      }
+    }
+
+    if (!supportsProjectsFrameSizing) {
+      window.addEventListener("message", (event) => {
+        if (event.source !== projectsFrame.contentWindow) return;
+
+        const message = event.data;
+        if (!message || message.type !== "projects-page:resize") return;
+        if (!Number.isFinite(message.height) || message.height < 0) return;
+
+        projectsFrame.style.height = `${Math.ceil(message.height)}px`;
+      });
+    }
+
+    projectsFrame.addEventListener("load", syncProjectsFrame);
+
+    // ===== 主题和语言状态更新 =====
     function updateListThemeLabel() {
       const nextTheme = currentListTheme === "dark" ? "light" : "dark";
       listThemeToggle.setAttribute("aria-label", currentListLanguage === "en"
@@ -394,6 +417,7 @@
       sendListLanguageToProjectsFrame();
     }
 
+    // ===== 主题和语言控件事件 =====
     listThemeToggle.addEventListener("click", () => {
       const nextTheme = currentListTheme === "dark" ? "light" : "dark";
       setListTheme(nextTheme);
@@ -408,35 +432,20 @@
 
     setListTheme(currentListTheme);
     setListLanguage(currentListLanguage);
-
-    function syncProjectsFrame() {
-      sendListThemeToProjectsFrame();
-      sendListLanguageToProjectsFrame();
-      if (!supportsProjectsFrameSizing) {
-        projectsFrame.contentWindow.postMessage({ type: "projects-page:request-size" }, "*");
-      }
-    }
-
-    if (!supportsProjectsFrameSizing) {
-      window.addEventListener("message", (event) => {
-        if (event.source !== projectsFrame.contentWindow) return;
-
-        const message = event.data;
-        if (!message || message.type !== "projects-page:resize") return;
-        if (!Number.isFinite(message.height) || message.height < 0) return;
-
-        projectsFrame.style.height = `${Math.ceil(message.height)}px`;
-      });
-    }
-
-    projectsFrame.addEventListener("load", syncProjectsFrame);
     syncProjectsFrame();
 
-    const sidebarButtons = document.querySelectorAll(".sidebar-button");
-    const currentSection = document.documentElement.dataset.section;
+    // ===== 侧栏分节选择 =====
+    const sidebarButtons = Array.from(document.querySelectorAll(".sidebar-button[data-section]"));
+    const requestedSection = new URLSearchParams(window.location.search).get("section");
+    const selectedSectionButton = sidebarButtons.find((button) => button.dataset.section === requestedSection) ||
+      sidebarButtons[0];
+
+    if (selectedSectionButton) {
+      document.documentElement.dataset.section = selectedSectionButton.dataset.section;
+    }
 
     sidebarButtons.forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.section === currentSection));
+      button.setAttribute("aria-pressed", String(button === selectedSectionButton));
       button.addEventListener("click", () => {
         document.documentElement.dataset.section = button.dataset.section;
         sidebarButtons.forEach((item) => {
