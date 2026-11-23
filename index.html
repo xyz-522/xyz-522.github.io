@@ -232,22 +232,24 @@
     }
 
     .projects h2 {
-      margin: 0 0 1rem;
+      margin: 1rem 0 0.25rem 0;
       color: #bbb;
       font-size: clamp(1.25rem, 3vw, 2rem);
     }
 
-    .games-frame {
+    .games-frame,
+    .tools-frame {
       display: block;
       width: 100%;
-      height:auto;
+      height: auto;
       min-height: 0;
       align-self: start;
       border: 0;
     }
 
     @supports (frame-sizing: content-height) {
-      .games-frame {
+      .games-frame,
+      .tools-frame {
         frame-sizing: content-height;
       }
     }
@@ -291,6 +293,8 @@
       <h1 id="projects-title">项目</h1>
       <h2>游戏</h2>
       <iframe class="games-frame" src="sub-pages/projects/games/games.html" title="游戏项目"></iframe>
+      <h2>工具</h2>
+      <iframe class="tools-frame" src="sub-pages/projects/tools/tools.html" title="工具项目"></iframe>
     </section>
     <section class="links" id="links" aria-labelledby="links-title">
       <h1 id="links-title">链接</h1>
@@ -305,26 +309,39 @@
     </section>
   </main>
   <script>
-    // ===== 游戏子页面 iframe 高度自适应 =====
-    const gamesFrame = document.querySelector(".games-frame");
+    // ===== 项目子页面 iframe 高度自适应 =====
+    const projectFrames = [
+      {
+        frame: document.querySelector(".games-frame"),
+        requestType: "games-frame:request-size",
+        resizeType: "games-frame:resize"
+      },
+      {
+        frame: document.querySelector(".tools-frame"),
+        requestType: "tools-frame:request-size",
+        resizeType: "tools-frame:resize"
+      }
+    ];
 
     if (!CSS.supports("frame-sizing: content-height")) {
-      function requestGamesFrameHeight() {
-        gamesFrame.contentWindow.postMessage({ type: "games-frame:request-size" }, "*");
-      }
-
       window.addEventListener("message", (event) => {
-        if (event.source !== gamesFrame.contentWindow) return;
-
+        const project = projectFrames.find(({ frame }) => event.source === frame.contentWindow);
+        if (!project) return;
         const message = event.data;
-        if (!message || message.type !== "games-frame:resize") return;
+        if (!message || message.type !== project.resizeType) return;
         if (!Number.isFinite(message.height) || message.height < 0) return;
 
-        gamesFrame.style.height = `${Math.ceil(message.height)}px`;
+        project.frame.style.height = `${Math.ceil(message.height)}px`;
       });
 
-      gamesFrame.addEventListener("load", requestGamesFrameHeight);
-      requestGamesFrameHeight();
+      projectFrames.forEach(({ frame, requestType }) => {
+        const requestFrameHeight = () => {
+          frame.contentWindow.postMessage({ type: requestType }, "*");
+        };
+
+        frame.addEventListener("load", requestFrameHeight);
+        requestFrameHeight();
+      });
     }
 
     // ===== 页面点击水波纹效果 =====
