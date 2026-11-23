@@ -36,17 +36,16 @@
       min-width: 0;
       flex-direction: column;
       overflow: hidden;
-      border: 1px solid #333;
+      border: 2px solid #333;
       background: #090909;
       color: inherit;
       text-decoration: none;
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      transition: border-color 0.2s ease;
     }
 
     .game-card:hover,
     .game-card:focus-visible {
       border-color: #aaa;
-      transform: translateY(-0.2rem);
     }
 
     .game-card:focus-visible {
@@ -96,9 +95,28 @@
     }
 
     .store-link {
+      align-self: flex-start;
+      width: fit-content;
       margin-top: 1.25rem;
+      padding: 0.25rem 0.4rem;
       color: #fff;
       font-size: 0.9rem;
+      background-image: linear-gradient(#15803d, #15803d);
+      background-position: left center;
+      background-repeat: no-repeat;
+      background-size: 0% 100%;
+      transition: background-size 0.3s ease;
+    }
+
+    .game-card:hover .store-link,
+    .game-card:focus-visible .store-link {
+      background-size: 100% 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .store-link {
+        transition: none;
+      }
     }
   </style>
 </head>
@@ -111,10 +129,11 @@
           <h2>游戏名称占位一</h2>
           <p class="game-description">在这里补充游戏的背景设定、核心玩法与特色内容。</p>
           <div class="game-tags" aria-label="游戏类型和状态">
-            <span class="game-tag">类型待补充</span>
-            <span class="game-tag">状态待补充</span>
+            <span class="game-tag">解谜</span>
+            <span class="game-tag">抽象</span>
+            <span class="game-tag">已发布</span>
           </div>
-          <span class="store-link">前往 Steam 商店 ↗</span>
+          <span class="store-link">前往 Steam ↗</span>
         </div>
       </a>
 
@@ -127,7 +146,7 @@
             <span class="game-tag">类型待补充</span>
             <span class="game-tag">状态待补充</span>
           </div>
-          <span class="store-link">前往 Steam 商店 ↗</span>
+          <span class="store-link">前往 Steam ↗</span>
         </div>
       </a>
 
@@ -140,7 +159,7 @@
             <span class="game-tag">类型待补充</span>
             <span class="game-tag">状态待补充</span>
           </div>
-          <span class="store-link">前往 Steam 商店 ↗</span>
+          <span class="store-link">前往 Steam ↗</span>
         </div>
       </a>
     </section>
