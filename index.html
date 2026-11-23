@@ -137,7 +137,19 @@
       width: 20vw;
       height: 20vh;
       filter: invert(1);
+    }
+
+    .avatar-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
       border: 0;
+      pointer-events: none;
+    }
+
+    .hero-avatar:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
     }
 
     /* 头像滚动缩放动画 */
@@ -246,7 +258,9 @@
   </nav>
   <main>
     <section class="hero" id="home" aria-label="主页">
-      <iframe class="hero-avatar" src="sub-pages/avatar/avatar.html" title="xyz"></iframe>
+      <a class="hero-avatar" href="list.html" aria-label="进入列表页">
+        <iframe class="avatar-frame" src="sub-pages/avatar/avatar.html" title="xyz"></iframe>
+      </a>
     </section>
     <section class="projects" id="projects" aria-labelledby="projects-title">
       <h1 id="projects-title">项目</h1>

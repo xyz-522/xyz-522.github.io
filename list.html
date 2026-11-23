@@ -37,7 +37,19 @@
       width: calc(100% - 5em);
       aspect-ratio: 1;
       filter: invert(1);
+    }
+
+    .avatar-frame {
+      display: block;
+      width: 100%;
+      height: 100%;
       border: 0;
+      pointer-events: none;
+    }
+
+    .sidebar-avatar:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
     }
 
     .sidebar-nav {
@@ -81,7 +93,9 @@
 </head>
 <body>
   <aside class="sidebar" aria-label="侧边栏">
-    <iframe class="sidebar-avatar" src="sub-pages/avatar/avatar.html" title="xyz"></iframe>
+    <a class="sidebar-avatar" href="index.html" aria-label="返回主页">
+      <iframe class="avatar-frame" src="sub-pages/avatar/avatar.html" title="xyz"></iframe>
+    </a>
     <nav class="sidebar-nav" aria-label="分类">
       <button class="sidebar-button" type="button" aria-pressed="false">项目</button>
       <button class="sidebar-button" type="button" aria-pressed="false">笔记</button>
