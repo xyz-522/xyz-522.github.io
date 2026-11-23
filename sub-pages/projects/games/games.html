@@ -76,7 +76,6 @@
       display: block;
       width: calc(100% + 1.6rem);
       height: calc(100% + 1.6rem);
-      filter: invert(1);
       pointer-events: none;
       will-change: transform;
     }
@@ -91,11 +90,7 @@
 
     .game-title {
       object-fit: contain;
-      transform: translate(
-        calc(var(--parallax-x, 0) * 1px),
-        calc(var(--parallax-y, 0) * 1px)
-      ) scale(0.9);
-      transition: transform 0.12s linear;
+      transform: scale(0.9);
     }
 
     .game-content {
@@ -159,14 +154,14 @@
 <body>
   <main>
     <section class="game-list" aria-label="游戏项目列表">
-      <a class="game-card" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
-        <div class="game-cover" aria-label="游戏占位一封面">
-          <img class="game-background" src="../../avatar/avatar.svg" alt="">
-          <img class="game-title" src="../../avatar/xyz.svg" alt="游戏占位一标题">
+      <a class="game-card" href="https://store.steampowered.com/app/3694470/Coupling/" target="_blank" rel="noopener noreferrer">
+        <div class="game-cover" aria-label="游戏Coupling封面">
+          <img class="game-background" src="coupling-bg.png" alt="">
+          <img class="game-title" src="coupling-title.svg" alt="游戏Coupling标题">
         </div>
         <div class="game-content">
-          <h2>游戏名称占位一</h2>
-          <p class="game-description">在这里补充游戏的背景设定、核心玩法与特色内容。</p>
+          <h2>Coupling</h2>
+          <p class="game-description">《Coupling》是一款抽象风格的解谜游戏，你能做的事情只有四处移动。</p>
           <div class="game-tags" aria-label="游戏类型和状态">
             <span class="game-tag">解谜</span>
             <span class="game-tag">抽象</span>
@@ -176,33 +171,36 @@
         </div>
       </a>
 
-      <a class="game-card" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
-        <div class="game-cover" aria-label="游戏占位二封面">
-          <img class="game-background" src="../../avatar/avatar.svg" alt="">
-          <img class="game-title" src="../../avatar/xyz.svg" alt="游戏占位二标题">
+      <a class="game-card" href="https://store.steampowered.com/app/4069940" target="_blank" rel="noopener noreferrer">
+        <div class="game-cover" aria-label="游戏test_project封面">
+          <img class="game-background" src="test-project-bg.jpg" alt="">
+          <img class="game-title" src="test-project-title.png" alt="游戏test_project标题">
         </div>
         <div class="game-content">
-          <h2>游戏名称占位二</h2>
-          <p class="game-description">在这里补充游戏的背景设定、核心玩法与特色内容。</p>
+          <h2>test_project</h2>
+          <p class="game-description">《test_project》是一个关于鼠标、键盘和窗口的点子合集。</p>
           <div class="game-tags" aria-label="游戏类型和状态">
-            <span class="game-tag">类型待补充</span>
-            <span class="game-tag">状态待补充</span>
+            <span class="game-tag">休闲</span>
+            <span class="game-tag">窗口</span>
+            <span class="game-tag">已发布</span>
           </div>
           <span class="store-link">前往 Steam ↗</span>
         </div>
       </a>
 
-      <a class="game-card" href="https://store.steampowered.com/" target="_blank" rel="noopener noreferrer">
-        <div class="game-cover" aria-label="游戏占位三封面">
-          <img class="game-background" src="../../avatar/avatar.svg" alt="">
-          <img class="game-title" src="../../avatar/xyz.svg" alt="游戏占位三标题">
+      <a class="game-card" href="https://store.steampowered.com/app/5051460/" target="_blank" rel="noopener noreferrer">
+        <div class="game-cover" aria-label="游戏Dreams Fold封面">
+          <img class="game-background" src="dreams-fold-bg.png" alt="">
+          <img class="game-title" src="dreams-fold-title.svg" alt="游戏Dreams Fold标题">
         </div>
         <div class="game-content">
-          <h2>游戏名称占位三</h2>
-          <p class="game-description">在这里补充游戏的背景设定、核心玩法与特色内容。</p>
+          <h2>Dreams Fold</h2>
+          <p class="game-description">Dreams Fold是一款冒险解谜游戏。</br>
+                                      穿越风格各异的梦境，找到一张睡觉的床。</p>
           <div class="game-tags" aria-label="游戏类型和状态">
-            <span class="game-tag">类型待补充</span>
-            <span class="game-tag">状态待补充</span>
+            <span class="game-tag">冒险</span>
+            <span class="game-tag">解谜</span>
+            <span class="game-tag">开发中</span>
           </div>
           <span class="store-link">前往 Steam ↗</span>
         </div>
