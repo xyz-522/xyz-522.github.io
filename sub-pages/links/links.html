@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>链接 - xyz</title>
+  <title data-en="Links - xyz">链接 - xyz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -85,7 +85,7 @@
   </style>
 </head>
 <body>
-  <section class="social-links" aria-label="社交平台链接">
+  <section class="social-links" aria-label="社交平台链接" data-en-aria-label="Social platform links">
     <a class="social-link" href="https://space.bilibili.com/13658779" target="_blank" rel="noopener noreferrer">
       <img class="social-icon" src="brand-bilibili.svg" alt="">
       <span>bilibili</span>
@@ -107,6 +107,7 @@
       <span>E-mail</span>
     </a>
   </section>
+  <script src="../language.js"></script>
   <script>
     const socialLinks = document.querySelector(".social-links");
     let resizeScheduled = false;

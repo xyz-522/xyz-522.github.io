@@ -5,10 +5,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
-    // ===== 根据页面参数设置首屏主题 =====
-    const requestedTheme = new URLSearchParams(window.location.search).get("theme");
+    // ===== 根据页面参数设置首屏主题与语言 =====
+    const pageParameters = new URLSearchParams(window.location.search);
+    const requestedTheme = pageParameters.get("theme");
+    const requestedLanguage = pageParameters.get("lang");
     if (requestedTheme === "light" || requestedTheme === "dark") {
       document.documentElement.dataset.theme = requestedTheme;
+    }
+    if (requestedLanguage === "zh" || requestedLanguage === "en") {
+      document.documentElement.dataset.lang = requestedLanguage;
     }
   </script>
   <link rel="icon" type="image/svg+xml" href="sub-pages/avatar/avatar.svg">
@@ -57,16 +62,16 @@
     .section-nav {
       position: fixed;
       z-index: 2;
-      top: 5.75rem;
+      top: 10rem;
       right: 1.5rem;
       display: grid;
       gap: 0.5rem;
     }
 
-    .theme-toggle {
+    .theme-toggle,
+    .language-toggle {
       position: fixed;
       z-index: 2;
-      top: 1.5rem;
       right: 1.5rem;
       display: flex;
       flex-direction: column;
@@ -82,7 +87,16 @@
       cursor: pointer;
     }
 
-    .theme-toggle::before {
+    .theme-toggle {
+      top: 1.5rem;
+    }
+
+    .language-toggle {
+      top: 5.75rem;
+    }
+
+    .theme-toggle::before,
+    .language-toggle::before {
       position: absolute;
       z-index: 0;
       top: 0.2rem;
@@ -97,20 +111,24 @@
       transition: transform 0.25s ease;
     }
 
-    .theme-toggle[data-theme="light"]::before {
+    .theme-toggle[data-theme="light"]::before,
+    .language-toggle[data-lang="en"]::before {
       transform: translate(-50%, calc(1.5rem + 0.15rem));
     }
 
-    .theme-toggle:hover {
+    .theme-toggle:hover,
+    .language-toggle:hover {
       background: var(--tooltip-background);
     }
 
-    .theme-toggle:focus-visible {
+    .theme-toggle:focus-visible,
+    .language-toggle:focus-visible {
       outline: 2px solid var(--foreground);
       outline-offset: 2px;
     }
 
-    .theme-icon {
+    .theme-icon,
+    .language-option {
       display: grid;
       width: 1.5rem;
       height: 1.5rem;
@@ -125,8 +143,14 @@
       transition: color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
     }
 
+    .language-option {
+      font-size: 0.75rem;
+    }
+
     .theme-toggle[data-theme="light"] .theme-icon-light,
-    .theme-toggle[data-theme="dark"] .theme-icon-dark {
+    .theme-toggle[data-theme="dark"] .theme-icon-dark,
+    .language-toggle[data-lang="zh"] .language-option-zh,
+    .language-toggle[data-lang="en"] .language-option-en {
       color: var(--page-background);
       opacity: 1;
       transform: scale(1);
@@ -134,7 +158,9 @@
 
     @media (prefers-reduced-motion: reduce) {
       .theme-toggle::before,
-      .theme-icon {
+      .language-toggle::before,
+      .theme-icon,
+      .language-option {
         transition: none;
       }
     }
@@ -370,33 +396,37 @@
     <span class="theme-icon theme-icon-dark" aria-hidden="true">☾</span>
     <span class="theme-icon theme-icon-light" aria-hidden="true">☀</span>
   </button>
-  <nav class="section-nav" aria-label="页面导航">
-    <a href="#home" aria-label="主页" aria-current="location"><span class="nav-tooltip" aria-hidden="true">xyz</span></a>
-    <a href="#projects" aria-label="项目"><span class="nav-tooltip" aria-hidden="true">项目</span></a>
-    <a href="#links" aria-label="链接"><span class="nav-tooltip" aria-hidden="true">链接</span></a>
-    <a href="#more" aria-label="更多"><span class="nav-tooltip" aria-hidden="true">更多</span></a>
+  <button class="language-toggle" type="button" data-lang="zh" aria-label="切换到英文" aria-pressed="false">
+    <span class="language-option language-option-zh" aria-hidden="true">中</span>
+    <span class="language-option language-option-en" aria-hidden="true">EN</span>
+  </button>
+  <nav class="section-nav" aria-label="页面导航" data-en-aria-label="Page navigation">
+    <a href="#home" aria-label="主页" data-en-aria-label="Home" aria-current="location"><span class="nav-tooltip" aria-hidden="true">xyz</span></a>
+    <a href="#projects" aria-label="项目" data-en-aria-label="Projects"><span class="nav-tooltip" aria-hidden="true" data-en="Projects">项目</span></a>
+    <a href="#links" aria-label="链接" data-en-aria-label="Links"><span class="nav-tooltip" aria-hidden="true" data-en="Links">链接</span></a>
+    <a href="#more" aria-label="更多" data-en-aria-label="More"><span class="nav-tooltip" aria-hidden="true" data-en="More">更多</span></a>
   </nav>
   <main>
-    <section class="hero" id="home" aria-label="主页">
-      <a class="hero-avatar" href="list.html" aria-label="进入列表页">
+    <section class="hero" id="home" aria-label="主页" data-en-aria-label="Home">
+      <a class="hero-avatar" href="list.html" aria-label="进入列表页" data-en-aria-label="Open list page">
         <iframe class="avatar-frame" src="sub-pages/avatar/avatar-with-xyz.html" title="xyz"></iframe>
       </a>
     </section>
     <section class="projects" id="projects" aria-labelledby="projects-title">
-      <h1 id="projects-title">项目</h1>
-      <h2>游戏</h2>
-      <iframe class="games-frame" src="sub-pages/projects/games/games.html" title="游戏项目"></iframe>
-      <h2>工具</h2>
-      <iframe class="tools-frame" src="sub-pages/projects/tools/tools.html" title="工具项目"></iframe>
-      <h2>其它</h2>
-      <iframe class="other-frame" src="sub-pages/projects/others/others.html" title="其它项目"></iframe>
+      <h1 id="projects-title" data-en="Projects">项目</h1>
+      <h2 data-en="Games">游戏</h2>
+      <iframe class="games-frame" src="sub-pages/projects/games/games.html" title="游戏项目" data-en-title="Game projects"></iframe>
+      <h2 data-en="Tools">工具</h2>
+      <iframe class="tools-frame" src="sub-pages/projects/tools/tools.html" title="工具项目" data-en-title="Tool projects"></iframe>
+      <h2 data-en="Other">其它</h2>
+      <iframe class="other-frame" src="sub-pages/projects/others/others.html" title="其它项目" data-en-title="Other projects"></iframe>
     </section>
     <section class="links" id="links" aria-labelledby="links-title">
-      <h1 id="links-title">链接</h1>
-      <iframe class="links-frame" src="sub-pages/links/links.html" title="社交平台链接"></iframe>
+      <h1 id="links-title" data-en="Links">链接</h1>
+      <iframe class="links-frame" src="sub-pages/links/links.html" title="社交平台链接" data-en-title="Social links"></iframe>
     </section>
     <section class="more" id="more" aria-labelledby="more-title">
-      <h1 id="more-title">更多</h1>
+      <h1 id="more-title" data-en="More">更多</h1>
     </section>
   </main>
   <script>
@@ -447,30 +477,87 @@
       });
     }
 
-    // ===== 主题切换与子页面同步 =====
+    // ===== 主题与语言切换及子页面同步 =====
     const themeToggle = document.querySelector(".theme-toggle");
+    const languageToggle = document.querySelector(".language-toggle");
     let currentTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    let currentLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
 
     function sendThemeToFrame(frame) {
       frame.contentWindow.postMessage({ type: "theme:change", theme: currentTheme }, "*");
+    }
+
+    function sendLanguageToFrame(frame) {
+      frame.contentWindow.postMessage({ type: "language:change", language: currentLanguage }, "*");
+    }
+
+    function updateThemeToggleLabel() {
+      const nextTheme = currentTheme === "dark" ? "light" : "dark";
+      const label = currentLanguage === "en"
+        ? `Switch to ${nextTheme} theme`
+        : `切换到${nextTheme === "light" ? "亮色" : "暗色"}模式`;
+      themeToggle.setAttribute("aria-label", label);
     }
 
     function setTheme(theme) {
       currentTheme = theme;
       document.documentElement.dataset.theme = theme;
       themeToggle.dataset.theme = theme;
-      themeToggle.setAttribute("aria-label", theme === "dark" ? "切换到亮色模式" : "切换到暗色模式");
       themeToggle.setAttribute("aria-pressed", String(theme === "light"));
+      updateThemeToggleLabel();
       autoHeightFrames.forEach(({ frame }) => sendThemeToFrame(frame));
+    }
+
+    function setLanguage(language) {
+      currentLanguage = language;
+      document.documentElement.dataset.lang = language;
+      document.documentElement.lang = language === "en" ? "en" : "zh-CN";
+      languageToggle.dataset.lang = language;
+      languageToggle.setAttribute("aria-label", language === "zh" ? "切换到英文" : "Switch to Chinese");
+      languageToggle.setAttribute("aria-pressed", String(language === "en"));
+
+      document.querySelectorAll("[data-en]").forEach((element) => {
+        if (element.dataset.zhHtml === undefined) element.dataset.zhHtml = element.innerHTML;
+        if (language === "en") {
+          element.textContent = element.dataset.en;
+        } else {
+          element.innerHTML = element.dataset.zhHtml;
+        }
+      });
+
+      document.querySelectorAll("[data-en-aria-label]").forEach((element) => {
+        if (element.dataset.zhAriaLabel === undefined) {
+          element.dataset.zhAriaLabel = element.getAttribute("aria-label") || "";
+        }
+        element.setAttribute("aria-label", language === "en"
+          ? element.dataset.enAriaLabel
+          : element.dataset.zhAriaLabel);
+      });
+
+      document.querySelectorAll("[data-en-title]").forEach((element) => {
+        if (element.dataset.zhTitle === undefined) element.dataset.zhTitle = element.title;
+        element.title = language === "en" ? element.dataset.enTitle : element.dataset.zhTitle;
+      });
+
+      updateThemeToggleLabel();
+      autoHeightFrames.forEach(({ frame }) => sendLanguageToFrame(frame));
     }
 
     themeToggle.addEventListener("click", () => {
       setTheme(currentTheme === "dark" ? "light" : "dark");
     });
 
+    languageToggle.addEventListener("click", () => {
+      setLanguage(currentLanguage === "zh" ? "en" : "zh");
+    });
+
     setTheme(currentTheme);
+    setLanguage(currentLanguage);
     autoHeightFrames.forEach(({ frame }) => {
-      frame.addEventListener("load", () => sendThemeToFrame(frame));
+      frame.addEventListener("load", () => {
+        sendThemeToFrame(frame);
+        sendLanguageToFrame(frame);
+      });
     });
 
     // ===== 页面点击水波纹效果 =====
@@ -546,14 +633,14 @@
     });
 
     document.addEventListener("pointerdown", (event) => {
-      if (event.target instanceof Element && event.target.closest(".theme-toggle")) return;
+      if (event.target instanceof Element && event.target.closest(".theme-toggle, .language-toggle")) return;
       cancelNavigationScroll();
     }, true);
     window.addEventListener("wheel", cancelNavigationScroll, { passive: true });
     window.addEventListener("touchstart", cancelNavigationScroll, { passive: true });
     window.addEventListener("keydown", (event) => {
       if (!["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) return;
-      if (event.target instanceof Element && event.target.closest(".theme-toggle")) return;
+      if (event.target instanceof Element && event.target.closest(".theme-toggle, .language-toggle")) return;
       cancelNavigationScroll();
     });
     window.addEventListener("popstate", () => {

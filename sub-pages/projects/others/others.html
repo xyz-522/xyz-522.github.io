@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>其它项目 - xyz</title>
+  <title data-en="Other projects - xyz">其它项目 - xyz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -140,16 +140,17 @@
 </head>
 <body>
   <main>
-    <section class="other-list" aria-label="其它项目列表">
+    <section class="other-list" aria-label="其它项目列表" data-en-aria-label="Other project list">
       <a class="other-card" href="https://github.com/" target="_blank" rel="noopener noreferrer">
         <div class="other-content">
-          <h2>其它占位</h2>
-          <p class="other-description">这是其它项目的描述占位内容。</p>
-          <span class="github-link">前往 Fab ↗</span>
+          <h2 data-en="[Other project name placeholder]">其它占位</h2>
+          <p class="other-description" data-en="[English description placeholder]">这是其它项目的描述占位内容。</p>
+          <span class="github-link" data-en="Visit Fab ↗">前往 Fab ↗</span>
         </div>
       </a>
     </section>
   </main>
+  <script src="../../language.js"></script>
   <script>
     const otherList = document.querySelector(".other-list");
     let resizeScheduled = false;
