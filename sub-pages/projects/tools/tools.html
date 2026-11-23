@@ -53,6 +53,38 @@
       outline-offset: 3px;
     }
 
+    :root[data-theme="light"] body {
+      background: #fff;
+      color: #1f2328;
+    }
+
+    :root[data-theme="light"] .tool-card {
+      border-color: #d0d7de;
+      background: #f6f8fa;
+    }
+
+    :root[data-theme="light"] .tool-card:hover,
+    :root[data-theme="light"] .tool-card:focus-visible {
+      border-color: #57606a;
+    }
+
+    :root[data-theme="light"] .tool-card:focus-visible {
+      outline-color: #1f2328;
+    }
+
+    :root[data-theme="light"] .tool-description {
+      color: #57606a;
+    }
+
+    :root[data-theme="light"] .github-link {
+      color: #1f2328;
+    }
+
+    :root[data-theme="light"] .tool-card:hover .github-link,
+    :root[data-theme="light"] .tool-card:focus-visible .github-link {
+      color: #fff;
+    }
+
     .tool-content {
       display: flex;
       flex: 1;
@@ -165,6 +197,11 @@
       if (event.source !== window.parent) return;
 
       const message = event.data;
+      if (message && message.type === "theme:change" &&
+          (message.theme === "dark" || message.theme === "light")) {
+        document.documentElement.dataset.theme = message.theme;
+        return;
+      }
       if (!message || message.type !== "tools-frame:request-size") return;
 
       scheduleToolListHeight();

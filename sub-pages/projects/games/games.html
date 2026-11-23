@@ -139,9 +139,50 @@
       transition: background-size 0.3s ease;
     }
 
+    :root[data-theme="light"] body {
+      background: #fff;
+      color: #1f2328;
+    }
+
+    :root[data-theme="light"] .game-card {
+      border-color: #d0d7de;
+      background: #f6f8fa;
+    }
+
+    :root[data-theme="light"] .game-card:hover,
+    :root[data-theme="light"] .game-card:focus-visible {
+      border-color: #57606a;
+    }
+
+    :root[data-theme="light"] .game-card:focus-visible {
+      outline-color: #1f2328;
+    }
+
+    :root[data-theme="light"] .game-cover {
+      background: #eaeef2;
+    }
+
+    :root[data-theme="light"] .game-description {
+      color: #57606a;
+    }
+
+    :root[data-theme="light"] .game-tag {
+      border-color: #d0d7de;
+      color: #57606a;
+    }
+
+    :root[data-theme="light"] .store-link {
+      color: #1f2328;
+    }
+
     .game-card:hover .store-link,
     .game-card:focus-visible .store-link {
       background-size: 100% 100%;
+    }
+
+    :root[data-theme="light"] .game-card:hover .store-link,
+    :root[data-theme="light"] .game-card:focus-visible .store-link {
+      color: #fff;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -238,6 +279,11 @@
       if (event.source !== window.parent) return;
 
       const message = event.data;
+      if (message && message.type === "theme:change" &&
+          (message.theme === "dark" || message.theme === "light")) {
+        document.documentElement.dataset.theme = message.theme;
+        return;
+      }
       if (!message || message.type !== "games-frame:request-size") return;
 
       scheduleGameListHeight();
