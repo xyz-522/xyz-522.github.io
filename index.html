@@ -139,6 +139,19 @@
       filter: invert(1);
     }
 
+    .hero-avatar::before {
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      left: 0;
+      width: 36rem;
+      height: 100%;
+      background: linear-gradient(to right, #fff 0, #fff 35%, rgb(255 255 255 / 85%) 55%, transparent 100%);
+      content: "";
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .avatar-frame {
       display: block;
       width: 100%;
@@ -165,6 +178,12 @@
         animation-range: 0vh 100vh;
       }
 
+      .hero-avatar::before {
+        animation: avatar-background-scroll linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 70vh 100vh;
+      }
+
       @keyframes avatar-scroll {
         from {
           top: 50%;
@@ -176,6 +195,16 @@
           top: 1.5rem;
           left: 2.5rem;
           transform: translate(0, 0) scale(0.5);
+        }
+      }
+
+      @keyframes avatar-background-scroll {
+        from {
+          opacity: 0;
+        }
+
+        to {
+          opacity: 1;
         }
       }
     }
