@@ -211,10 +211,16 @@
     .games-frame {
       display: block;
       width: 100%;
-      height: auto;
+      height:auto;
       min-height: 0;
       align-self: start;
       border: 0;
+    }
+
+    @supports (frame-sizing: content-height) {
+      .games-frame {
+        frame-sizing: content-height;
+      }
     }
 
     .link-list {
@@ -270,40 +276,29 @@
     </section>
   </main>
   <script>
+    // ===== 游戏子页面 iframe 高度自适应 =====
     const gamesFrame = document.querySelector(".games-frame");
-    let gamesListObserver;
 
-    function resizeGamesFrame() {
-      const frameDocument = gamesFrame.contentDocument;
-      if (!frameDocument) return;
+    if (!CSS.supports("frame-sizing: content-height")) {
+      function requestGamesFrameHeight() {
+        gamesFrame.contentWindow.postMessage({ type: "games-frame:request-size" }, "*");
+      }
 
-      const gameList = frameDocument.querySelector(".game-list");
-      if (!gameList) return;
+      window.addEventListener("message", (event) => {
+        if (event.source !== gamesFrame.contentWindow) return;
 
-      gamesFrame.style.height = `${Math.ceil(gameList.scrollHeight)}px`;
+        const message = event.data;
+        if (!message || message.type !== "games-frame:resize") return;
+        if (!Number.isFinite(message.height) || message.height < 0) return;
+
+        gamesFrame.style.height = `${Math.ceil(message.height)}px`;
+      });
+
+      gamesFrame.addEventListener("load", requestGamesFrameHeight);
+      requestGamesFrameHeight();
     }
 
-    function scheduleGamesFrameResize() {
-      window.requestAnimationFrame(resizeGamesFrame);
-    }
-
-    function observeGamesList() {
-      const frameDocument = gamesFrame.contentDocument;
-      if (!frameDocument) return;
-
-      const gameList = frameDocument.querySelector(".game-list");
-      if (!gameList) return;
-
-      if (gamesListObserver) gamesListObserver.disconnect();
-      gamesListObserver = new gamesFrame.contentWindow.ResizeObserver(scheduleGamesFrameResize);
-      gamesListObserver.observe(gameList);
-      scheduleGamesFrameResize();
-    }
-
-    gamesFrame.addEventListener("load", observeGamesList);
-    window.addEventListener("resize", scheduleGamesFrameResize);
-    observeGamesList();
-
+    // ===== 页面点击水波纹效果 =====
     const rippleLayer = document.querySelector(".ripple-layer");
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -318,6 +313,7 @@
       rippleLayer.append(ripple);
     });
 
+    // ===== 导航栏当前章节高亮 =====
     const sections = [...document.querySelectorAll("main > section")];
     const navLinks = [...document.querySelectorAll(".section-nav a")];
 

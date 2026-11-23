@@ -145,5 +145,42 @@
       </a>
     </section>
   </main>
+  <script>
+    const gameList = document.querySelector(".game-list");
+    let resizeScheduled = false;
+
+    function sendGameListHeight() {
+      if (typeof window.requestResize === "function") {
+        window.requestResize();
+        return;
+      }
+
+      window.parent.postMessage({
+        type: "games-frame:resize",
+        height: gameList.scrollHeight
+      }, "*");
+    }
+
+    function scheduleGameListHeight() {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      window.requestAnimationFrame(() => {
+        resizeScheduled = false;
+        sendGameListHeight();
+      });
+    }
+
+    new ResizeObserver(scheduleGameListHeight).observe(gameList);
+    window.addEventListener("resize", scheduleGameListHeight);
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+
+      const message = event.data;
+      if (!message || message.type !== "games-frame:request-size") return;
+
+      scheduleGameListHeight();
+    });
+    sendGameListHeight();
+  </script>
 </body>
 </html>
