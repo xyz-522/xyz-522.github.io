@@ -184,14 +184,13 @@
     .projects {
       box-sizing: border-box;
       min-height: 100vh;
-      display: grid;
-      align-content: center;
-      padding: 10vh 10vw;
     }
 
-    .projects h1 {
-      margin: 0 0 2rem;
-      font-size: clamp(2rem, 5vw, 3.5rem);
+    .games-frame {
+      display: block;
+      width: 100%;
+      height: 100vh;
+      border: 0;
     }
 
     /* 链接区 */
@@ -210,24 +209,10 @@
       font-size: clamp(2rem, 5vw, 3.5rem);
     }
 
-    /* 项目与链接列表布局 */
-    .project-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-      gap: 1rem;
-    }
-
     .link-list {
       display: grid;
       gap: 1rem;
       max-width: 40rem;
-    }
-
-    /* 项目卡片与链接占位样式 */
-    .project-placeholder {
-      min-height: 10rem;
-      padding: 1.5rem;
-      border: 1px solid #444;
     }
 
     .link-placeholder {
@@ -243,9 +228,6 @@
       border-color: #fff;
     }
 
-    .project-placeholder h2 {
-      margin-top: 0;
-    }
   </style>
 </head>
 <body>
@@ -262,22 +244,8 @@
         <iframe class="avatar-frame" src="sub-pages/avatar/avatar.html" title="xyz"></iframe>
       </a>
     </section>
-    <section class="projects" id="projects" aria-labelledby="projects-title">
-      <h1 id="projects-title">项目</h1>
-      <div class="project-list">
-        <article class="project-placeholder">
-          <h2>项目占位一</h2>
-          <p>项目介绍将在这里补充。</p>
-        </article>
-        <article class="project-placeholder">
-          <h2>项目占位二</h2>
-          <p>更多项目内容敬请期待。</p>
-        </article>
-        <article class="project-placeholder">
-          <h2>项目占位三</h2>
-          <p>此处暂时作为项目展示占位。</p>
-        </article>
-      </div>
+    <section class="projects" id="projects" aria-label="项目">
+      <iframe class="games-frame" src="sub-pages/projects/games/games.html" title="游戏项目"></iframe>
     </section>
     <section class="links" id="links" aria-labelledby="links-title">
       <h1 id="links-title">链接</h1>
@@ -292,6 +260,18 @@
     </section>
   </main>
   <script>
+    const gamesFrame = document.querySelector(".games-frame");
+    function resizeGamesFrame() {
+      const frameDocument = gamesFrame.contentDocument;
+      if (!frameDocument) return;
+
+      gamesFrame.style.height = "0px";
+      gamesFrame.style.height = `${frameDocument.documentElement.scrollHeight}px`;
+    }
+
+    gamesFrame.addEventListener("load", resizeGamesFrame);
+    window.addEventListener("resize", resizeGamesFrame);
+
     const rippleLayer = document.querySelector(".ripple-layer");
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
