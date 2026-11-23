@@ -238,7 +238,8 @@
     }
 
     .games-frame,
-    .tools-frame {
+    .tools-frame,
+    .other-frame {
       display: block;
       width: 100%;
       height: auto;
@@ -249,7 +250,8 @@
 
     @supports (frame-sizing: content-height) {
       .games-frame,
-      .tools-frame {
+      .tools-frame,
+      .other-frame {
         frame-sizing: content-height;
       }
     }
@@ -295,6 +297,8 @@
       <iframe class="games-frame" src="sub-pages/projects/games/games.html" title="游戏项目"></iframe>
       <h2>工具</h2>
       <iframe class="tools-frame" src="sub-pages/projects/tools/tools.html" title="工具项目"></iframe>
+      <h2>其它</h2>
+      <iframe class="other-frame" src="sub-pages/projects/others/others.html" title="其它项目"></iframe>
     </section>
     <section class="links" id="links" aria-labelledby="links-title">
       <h1 id="links-title">链接</h1>
@@ -320,6 +324,11 @@
         frame: document.querySelector(".tools-frame"),
         requestType: "tools-frame:request-size",
         resizeType: "tools-frame:resize"
+      },
+      {
+        frame: document.querySelector(".other-frame"),
+        requestType: "other-frame:request-size",
+        resizeType: "other-frame:resize"
       }
     ];
 

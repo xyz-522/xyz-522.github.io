@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>其它项目 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: Inter, "Noto Sans SC", sans-serif;
+    }
+
+    main {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .other-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+      gap: 1.25rem;
+      padding: 1rem;
+    }
+
+    .other-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      border: 2px solid #333;
+      background: #090909;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .other-card:hover,
+    .other-card:focus-visible {
+      border-color: #aaa;
+    }
+
+    .other-card:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    .other-content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 1.25rem;
+    }
+
+    .other-content h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.35rem;
+    }
+
+    .other-description {
+      margin: 0 0 0.75rem;
+      color: #bbb;
+      line-height: 1.7;
+    }
+
+    .github-link {
+      position: relative;
+      isolation: isolate;
+      align-self: flex-start;
+      width: fit-content;
+      margin-top: auto;
+      padding: 0.25rem 0.4rem;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .github-link::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-color: #2f81f7;
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.3s ease;
+    }
+
+    .other-card:hover .github-link::before,
+    .other-card:focus-visible .github-link::before {
+      transform: scaleX(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .other-card,
+      .github-link::before {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="other-list" aria-label="其它项目列表">
+      <a class="other-card" href="https://github.com/" target="_blank" rel="noopener noreferrer">
+        <div class="other-content">
+          <h2>其它占位</h2>
+          <p class="other-description">这是其它项目的描述占位内容。</p>
+          <span class="github-link">前往 Fab ↗</span>
+        </div>
+      </a>
+    </section>
+  </main>
+  <script>
+    const otherList = document.querySelector(".other-list");
+    let resizeScheduled = false;
+
+    function sendOtherListHeight() {
+      window.parent.postMessage({
+        type: "other-frame:resize",
+        height: otherList.scrollHeight
+      }, "*");
+    }
+
+    function scheduleOtherListHeight() {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      window.requestAnimationFrame(() => {
+        resizeScheduled = false;
+        sendOtherListHeight();
+      });
+    }
+
+    new ResizeObserver(scheduleOtherListHeight).observe(otherList);
+    window.addEventListener("resize", scheduleOtherListHeight);
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+
+      const message = event.data;
+      if (!message || message.type !== "other-frame:request-size") return;
+
+      scheduleOtherListHeight();
+    });
+    sendOtherListHeight();
+  </script>
+</body>
+</html>
