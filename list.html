@@ -176,12 +176,44 @@
     }
 
     .project-subnav {
-      display: none;
+      display: grid;
+      grid-template-rows: 0fr;
+      overflow: hidden;
+      opacity: 0;
       padding-left: 1rem;
+      visibility: hidden;
+      transition:
+        grid-template-rows 0.2s ease,
+        opacity 0.2s ease,
+        visibility 0s linear 0.2s;
     }
 
     :root[data-section="projects"] .project-subnav {
-      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      transition:
+        grid-template-rows 0.2s ease,
+        opacity 0.2s ease,
+        visibility 0s;
+    }
+
+    .project-subnav-items {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      padding-left: 0.75rem;
+    }
+
+    .project-subnav-items::before {
+      position: absolute;
+      top: 0.0rem;
+      bottom: 0.0rem;
+      left: 0.25rem;
+      width: 1px;
+      background: var(--sidebar-border);
+      content: "";
+      pointer-events: none;
     }
 
     .project-subnav-button {
@@ -332,7 +364,8 @@
       .theme-toggle::before,
       .language-toggle::before,
       .theme-icon,
-      .language-option {
+      .language-option,
+      .project-subnav {
         transition: none;
       }
     }
@@ -355,7 +388,9 @@
     </div>
     <nav class="sidebar-nav" aria-label="分类" data-en-aria-label="Categories">
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="projects" data-en="Projects">项目</button>
-      <div class="project-subnav" role="group" aria-label="项目分类" data-en-aria-label="Project categories"></div>
+      <div class="project-subnav" role="group" aria-label="项目分类" data-en-aria-label="Project categories">
+        <div class="project-subnav-items"></div>
+      </div>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="notes" data-en="Notes">笔记</button>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="media" data-en="Media">媒体库</button>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="links" data-en="Links">链接</button>
@@ -370,6 +405,7 @@
     const listLanguageToggle = document.querySelector(".language-toggle");
     const projectsFrame = document.querySelector(".projects-frame");
     const projectSubnav = document.querySelector(".project-subnav");
+    const projectSubnavItems = document.querySelector(".project-subnav-items");
     const supportsProjectsFrameSizing = CSS.supports("frame-sizing: content-height");
     let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
@@ -401,7 +437,7 @@
       if (!Array.isArray(sections)) return;
 
       projectSectionIds.clear();
-      projectSubnav.replaceChildren();
+      projectSubnavItems.replaceChildren();
 
       sections.forEach((section) => {
         if (!section || typeof section.id !== "string" || typeof section.label !== "string") return;
@@ -415,7 +451,7 @@
         button.type = "button";
         button.dataset.projectSection = id;
         button.textContent = label;
-        projectSubnav.append(button);
+        projectSubnavItems.append(button);
       });
     }
 
