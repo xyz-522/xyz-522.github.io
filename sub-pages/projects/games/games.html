@@ -302,7 +302,7 @@
           card.style.setProperty("--tilt-x", `${tilt.x}deg`);
           card.style.setProperty("--tilt-y", `${tilt.y}deg`);
           card.style.setProperty("--parallax-x", `${tilt.y * 2.5}`);
-          card.style.setProperty("--parallax-y", `${tilt.x * 2.5}`);
+          card.style.setProperty("--parallax-y", `${-tilt.x * 2.5}`);
 
           if (Math.abs(tilt.targetX - tilt.x) > 0.01 ||
               Math.abs(tilt.targetY - tilt.y) > 0.01) {
@@ -313,7 +313,7 @@
             card.style.setProperty("--tilt-x", `${tilt.x}deg`);
             card.style.setProperty("--tilt-y", `${tilt.y}deg`);
             card.style.setProperty("--parallax-x", `${tilt.y * 2.5}`);
-            card.style.setProperty("--parallax-y", `${tilt.x * 2.5}`);
+            card.style.setProperty("--parallax-y", `${-tilt.x * 2.5}`);
             tilt.frame = 0;
           }
         }
