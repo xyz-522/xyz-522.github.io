@@ -72,6 +72,7 @@
       --sidebar-width: 14rem;
       --page-background: #000;
       --foreground: #fff;
+      --muted: #bbb;
       --border: #444;
       --sidebar-background: #090909;
       --sidebar-border: #333;
@@ -85,6 +86,7 @@
       color-scheme: light;
       --page-background: #fff;
       --foreground: #1f2328;
+      --muted: #57606a;
       --border: #ccc;
       --sidebar-background: #f6f8fa;
       --sidebar-border: #d0d7de;
@@ -169,6 +171,38 @@
     }
 
     .sidebar-button:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 2px;
+    }
+
+    .project-subnav {
+      display: none;
+      padding-left: 1rem;
+    }
+
+    :root[data-section="projects"] .project-subnav {
+      display: grid;
+    }
+
+    .project-subnav-button {
+      width: 100%;
+      border: 0;
+      padding: 0.25rem 1rem;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .project-subnav-button:hover,
+    .project-subnav-button:focus-visible {
+      background: var(--hover-background);
+      color: var(--foreground);
+    }
+
+    .project-subnav-button:focus-visible {
       outline: 2px solid var(--focus-outline);
       outline-offset: 2px;
     }
@@ -321,6 +355,7 @@
     </div>
     <nav class="sidebar-nav" aria-label="分类" data-en-aria-label="Categories">
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="projects" data-en="Projects">项目</button>
+      <div class="project-subnav" role="group" aria-label="项目分类" data-en-aria-label="Project categories"></div>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="notes" data-en="Notes">笔记</button>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="media" data-en="Media">媒体库</button>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="links" data-en="Links">链接</button>
@@ -334,9 +369,12 @@
     const listThemeToggle = document.querySelector(".theme-toggle");
     const listLanguageToggle = document.querySelector(".language-toggle");
     const projectsFrame = document.querySelector(".projects-frame");
+    const projectSubnav = document.querySelector(".project-subnav");
     const supportsProjectsFrameSizing = CSS.supports("frame-sizing: content-height");
     let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
+    let pendingProjectScroll = null;
+    const projectSectionIds = new Set();
 
     // ===== 项目子页面同步与高度自适应 =====
     function sendListThemeToProjectsFrame() {
@@ -350,24 +388,86 @@
     function syncProjectsFrame() {
       sendListThemeToProjectsFrame();
       sendListLanguageToProjectsFrame();
+      projectsFrame.contentWindow.postMessage({ type: "projects-page:request-sections" }, "*");
       if (!supportsProjectsFrameSizing) {
         projectsFrame.contentWindow.postMessage({ type: "projects-page:request-size" }, "*");
       }
+      if (pendingProjectScroll !== null) {
+        sendProjectScrollRequest(pendingProjectScroll);
+      }
     }
 
-    if (!supportsProjectsFrameSizing) {
-      window.addEventListener("message", (event) => {
-        if (event.source !== projectsFrame.contentWindow) return;
+    function renderProjectSubnav(sections) {
+      if (!Array.isArray(sections)) return;
 
-        const message = event.data;
-        if (!message || message.type !== "projects-page:resize") return;
-        if (!Number.isFinite(message.height) || message.height < 0) return;
+      projectSectionIds.clear();
+      projectSubnav.replaceChildren();
 
-        projectsFrame.style.height = `${Math.ceil(message.height)}px`;
+      sections.forEach((section) => {
+        if (!section || typeof section.id !== "string" || typeof section.label !== "string") return;
+        const id = section.id.trim();
+        const label = section.label.trim();
+        if (!id || !label || projectSectionIds.has(id)) return;
+
+        projectSectionIds.add(id);
+        const button = document.createElement("button");
+        button.className = "project-subnav-button";
+        button.type = "button";
+        button.dataset.projectSection = id;
+        button.textContent = label;
+        projectSubnav.append(button);
       });
     }
 
+    function sendProjectScrollRequest(section) {
+      const type = section === "header"
+        ? "projects-page:scroll-to-header"
+        : "projects-page:scroll-to-section";
+      const message = section === "header" ? { type } : { type, section };
+      projectsFrame.contentWindow.postMessage(message, "*");
+    }
+
+    function requestProjectScroll(section) {
+      pendingProjectScroll = section;
+      sendProjectScrollRequest(section);
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== projectsFrame.contentWindow) return;
+
+      const message = event.data;
+      if (!message) return;
+      if (message.type === "projects-page:resize") {
+        if (supportsProjectsFrameSizing) return;
+        if (!Number.isFinite(message.height) || message.height < 0) return;
+        projectsFrame.style.height = `${Math.ceil(message.height)}px`;
+        return;
+      }
+      if (message.type === "projects-page:sections") {
+        renderProjectSubnav(message.sections);
+        return;
+      }
+      if (message.type !== "projects-page:scroll-position") return;
+      if (!Number.isFinite(message.offset) || message.offset < 0) return;
+      if (message.section !== "header" && !projectSectionIds.has(message.section)) return;
+
+      pendingProjectScroll = null;
+      const frameTop = projectsFrame.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({
+        top: frameTop + message.offset,
+        behavior: "smooth"
+      });
+    });
+
+    projectSubnav.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest(".project-subnav-button");
+      if (!button || !projectSubnav.contains(button)) return;
+      requestProjectScroll(button.dataset.projectSection);
+    });
+
     projectsFrame.addEventListener("load", syncProjectsFrame);
+    syncProjectsFrame();
 
     // ===== 主题和语言状态更新 =====
     function updateListThemeLabel() {
@@ -451,6 +551,9 @@
         sidebarButtons.forEach((item) => {
           item.setAttribute("aria-pressed", String(item === button));
         });
+        if (button.dataset.section === "projects") {
+          requestProjectScroll("header");
+        }
       });
     });
   </script>

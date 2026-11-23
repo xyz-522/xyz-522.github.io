@@ -70,11 +70,11 @@
 <body>
   <main class="project-sections" aria-label="项目列表" data-en-aria-label="Project list">
     <h1 data-en="Projects">项目</h1>
-    <h2 data-en="Games">游戏</h2>
+    <h2 data-section="games" data-en="Games">游戏</h2>
     <iframe class="project-frame games-frame" src="games/games.html" title="游戏项目" data-en-title="Game projects"></iframe>
-    <h2 data-en="Tools">工具</h2>
+    <h2 data-section="tools" data-en="Tools">工具</h2>
     <iframe class="project-frame tools-frame" src="tools/tools.html" title="工具项目" data-en-title="Tool projects"></iframe>
-    <h2 data-en="Other">其它</h2>
+    <h2 data-section="others" data-en="Other">其它</h2>
     <iframe class="project-frame other-frame" src="others/others.html" title="其它项目" data-en-title="Other projects"></iframe>
   </main>
   <script>
@@ -120,6 +120,23 @@
       });
     }
 
+    function sendProjectSectionsToParent() {
+      const sections = Array.from(projectSections.querySelectorAll("h2[data-section]"))
+        .map((heading) => ({
+          id: heading.dataset.section,
+          label: heading.textContent.trim()
+        }));
+      window.parent.postMessage({ type: "projects-page:sections", sections }, "*");
+    }
+
+    function sendScrollPositionToParent(section, target) {
+      window.parent.postMessage({
+        type: "projects-page:scroll-position",
+        section,
+        offset: target.getBoundingClientRect().top
+      }, "*");
+    }
+
     function sendThemeToProjectFrame(frame) {
       const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
       frame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
@@ -150,6 +167,22 @@
         if (message && message.type === "language:change" &&
             (message.language === "zh" || message.language === "en")) {
           projectFrames.forEach(({ frame }) => sendLanguageToProjectFrame(frame));
+          sendProjectSectionsToParent();
+          return;
+        }
+        if (message && message.type === "projects-page:request-sections") {
+          sendProjectSectionsToParent();
+          return;
+        }
+        if (message && message.type === "projects-page:scroll-to-header") {
+          const heading = projectSections.querySelector("h1");
+          if (heading) sendScrollPositionToParent("header", heading);
+          return;
+        }
+        if (message && message.type === "projects-page:scroll-to-section") {
+          const heading = Array.from(projectSections.querySelectorAll("h2[data-section]"))
+            .find((item) => item.dataset.section === message.section);
+          if (heading) sendScrollPositionToParent(message.section, heading);
           return;
         }
         if (message && message.type === "projects-page:request-size") {
@@ -173,6 +206,7 @@
 
     new ResizeObserver(scheduleProjectHeight).observe(projectSections);
     window.addEventListener("resize", scheduleProjectHeight);
+    sendProjectSectionsToParent();
     scheduleProjectHeight();
   </script>
 </body>
