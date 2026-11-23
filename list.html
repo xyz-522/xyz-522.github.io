@@ -7,6 +7,8 @@
     const listPageParameters = new URLSearchParams(window.location.search);
     const requestedListTheme = listPageParameters.get("theme");
     const requestedListLanguage = listPageParameters.get("lang");
+    const listSections = ["projects", "notes", "media", "links"];
+    const requestedListSection = listPageParameters.get("section");
 
     function readListPreference(key) {
       try {
@@ -56,6 +58,9 @@
       ["zh", "en"],
       "zh"
     );
+    document.documentElement.dataset.section = listSections.includes(requestedListSection)
+      ? requestedListSection
+      : listSections[0];
   </script>
   <link rel="icon" type="image/svg+xml" href="sub-pages/avatar/avatar.svg">
   <title data-en="List - xyz">list - xyz</title>
@@ -288,10 +293,10 @@
       </button>
     </div>
     <nav class="sidebar-nav" aria-label="分类" data-en-aria-label="Categories">
-      <button class="sidebar-button" type="button" aria-pressed="false" data-en="Projects">项目</button>
-      <button class="sidebar-button" type="button" aria-pressed="false" data-en="Notes">笔记</button>
-      <button class="sidebar-button" type="button" aria-pressed="false" data-en="Media">媒体库</button>
-      <button class="sidebar-button" type="button" aria-pressed="false" data-en="Links">链接</button>
+      <button class="sidebar-button" type="button" aria-pressed="true" data-section="projects" data-en="Projects">项目</button>
+      <button class="sidebar-button" type="button" aria-pressed="false" data-section="notes" data-en="Notes">笔记</button>
+      <button class="sidebar-button" type="button" aria-pressed="false" data-section="media" data-en="Media">媒体库</button>
+      <button class="sidebar-button" type="button" aria-pressed="false" data-section="links" data-en="Links">链接</button>
     </nav>
   </aside>
   <script>
@@ -356,9 +361,12 @@
     setListLanguage(currentListLanguage);
 
     const sidebarButtons = document.querySelectorAll(".sidebar-button");
+    const currentSection = document.documentElement.dataset.section;
 
     sidebarButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.section === currentSection));
       button.addEventListener("click", () => {
+        document.documentElement.dataset.section = button.dataset.section;
         sidebarButtons.forEach((item) => {
           item.setAttribute("aria-pressed", String(item === button));
         });
