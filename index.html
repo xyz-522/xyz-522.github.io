@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
+    // ===== 根据页面参数设置首屏主题 =====
     const requestedTheme = new URLSearchParams(window.location.search).get("theme");
     if (requestedTheme === "light" || requestedTheme === "dark") {
       document.documentElement.dataset.theme = requestedTheme;
@@ -71,7 +72,9 @@
       flex-direction: column;
       align-items: center;
       gap: 0.15rem;
-      padding: 0.2rem;
+      box-sizing: border-box;
+      width: 2rem;
+      padding: 0.2rem 0.125rem;
       border: 2px solid var(--border);
       border-radius: 999px;
       background: transparent;
@@ -397,7 +400,7 @@
     </section>
   </main>
   <script>
-    // ===== 子页面 iframe 高度自适应 =====
+    // ===== 子页面嵌入与高度自适应 =====
     const autoHeightFrames = [
       {
         frame: document.querySelector(".games-frame"),
@@ -444,8 +447,8 @@
       });
     }
 
+    // ===== 主题切换与子页面同步 =====
     const themeToggle = document.querySelector(".theme-toggle");
-    const navLinks = [...document.querySelectorAll(".section-nav a")];
     let currentTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
 
     function sendThemeToFrame(frame) {
@@ -485,10 +488,12 @@
       rippleLayer.append(ripple);
     });
 
-    // ===== 导航栏当前章节高亮 =====
+    // ===== 导航滚动与当前章节高亮 =====
     const sections = [...document.querySelectorAll("main > section")];
+    const navLinks = [...document.querySelectorAll(".section-nav a")];
     let navigationAnimationFrame = 0;
 
+    // ---- 平滑滚动动画 ----
     function cancelNavigationScroll() {
       if (!navigationAnimationFrame) return;
       window.cancelAnimationFrame(navigationAnimationFrame);
@@ -526,6 +531,7 @@
       navigationAnimationFrame = window.requestAnimationFrame(animateScroll);
     }
 
+    // ---- 导航链接与手动滚动响应 ----
     navLinks.forEach((link) => {
       link.addEventListener("click", (event) => {
         const target = document.getElementById(link.hash.slice(1));
@@ -555,6 +561,7 @@
       if (target) scrollToSection(target);
     });
 
+    // ---- 当前章节高亮 ----
     function updateCurrentSection() {
       const viewportCenter = window.innerHeight / 2;
       const currentSection = sections.find((section) => {
