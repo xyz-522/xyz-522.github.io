@@ -170,12 +170,11 @@
     }
 
     .display-controls {
-      position: fixed;
       z-index: 2;
-      top: 1.5rem;
-      right: 1.5rem;
       display: flex;
+      justify-content: flex-end;
       gap: 0.5rem;
+      padding-right: 1rem;
     }
 
     .theme-toggle,
@@ -261,13 +260,6 @@
       .sidebar {
         width: min(14rem, 75vw);
       }
-
-      .display-controls {
-        top: auto;
-        right: auto;
-        bottom: 1rem;
-        left: 1rem;
-      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -281,20 +273,20 @@
   </style>
 </head>
 <body>
-  <div class="display-controls" role="group" aria-label="显示设置" data-en-aria-label="Display settings">
-    <button class="theme-toggle" type="button" data-theme="dark" aria-label="切换到亮色模式" aria-pressed="false">
-      <span class="theme-icon theme-icon-dark" aria-hidden="true">☾</span>
-      <span class="theme-icon theme-icon-light" aria-hidden="true">☀</span>
-    </button>
-    <button class="language-toggle" type="button" data-lang="zh" aria-label="切换到英文" aria-pressed="false">
-      <span class="language-option language-option-zh" aria-hidden="true">中</span>
-      <span class="language-option language-option-en" aria-hidden="true">EN</span>
-    </button>
-  </div>
   <aside class="sidebar" aria-label="侧边栏" data-en-aria-label="Sidebar">
     <a class="sidebar-avatar" href="index.html" aria-label="返回主页" data-en-aria-label="Return to home">
       <iframe class="avatar-frame" src="sub-pages/avatar/avatar-with-xyz.html" title="xyz"></iframe>
     </a>
+    <div class="display-controls" role="group" aria-label="显示设置" data-en-aria-label="Display settings">
+      <button class="theme-toggle" type="button" data-theme="dark" aria-label="切换到亮色模式" aria-pressed="false">
+        <span class="theme-icon theme-icon-dark" aria-hidden="true">☾</span>
+        <span class="theme-icon theme-icon-light" aria-hidden="true">☀</span>
+      </button>
+      <button class="language-toggle" type="button" data-lang="zh" aria-label="切换到英文" aria-pressed="false">
+        <span class="language-option language-option-zh" aria-hidden="true">中</span>
+        <span class="language-option language-option-en" aria-hidden="true">EN</span>
+      </button>
+    </div>
     <nav class="sidebar-nav" aria-label="分类" data-en-aria-label="Categories">
       <button class="sidebar-button" type="button" aria-pressed="false" data-en="Projects">项目</button>
       <button class="sidebar-button" type="button" aria-pressed="false" data-en="Notes">笔记</button>
