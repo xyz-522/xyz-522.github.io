@@ -3,18 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    const listPageParameters = new URLSearchParams(window.location.search);
+    const requestedListTheme = listPageParameters.get("theme");
+    const requestedListLanguage = listPageParameters.get("lang");
+
+    function readListPreference(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "SecurityError") {
+          console.error(`Unable to read saved preference "${key}".`, error);
+          return null;
+        }
+        throw error;
+      }
+    }
+
+    function resolveListPreference(requested, key, validValues, fallback) {
+      if (validValues.includes(requested)) return requested;
+
+      const saved = readListPreference(key);
+      if (saved === null) return fallback;
+      if (validValues.includes(saved)) return saved;
+
+      console.warn(`Ignoring invalid saved preference "${key}".`);
+      return fallback;
+    }
+
+    function saveListPreference(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (error) {
+        if (error instanceof DOMException &&
+            (error.name === "SecurityError" || error.name === "QuotaExceededError")) {
+          console.error(`Unable to save preference "${key}".`, error);
+          return;
+        }
+        throw error;
+      }
+    }
+
+    document.documentElement.dataset.theme = resolveListPreference(
+      requestedListTheme,
+      "xyz-list-theme",
+      ["light", "dark"],
+      "dark"
+    );
+    document.documentElement.dataset.lang = resolveListPreference(
+      requestedListLanguage,
+      "xyz-list-language",
+      ["zh", "en"],
+      "zh"
+    );
+  </script>
   <link rel="icon" type="image/svg+xml" href="sub-pages/avatar/avatar.svg">
-  <title>list - xyz</title>
+  <title data-en="List - xyz">list - xyz</title>
   <style>
     * {
       box-sizing: border-box;
     }
 
+    :root {
+      color-scheme: dark;
+      --page-background: #000;
+      --foreground: #fff;
+      --border: #444;
+      --sidebar-background: #090909;
+      --sidebar-border: #333;
+      --hover-background: #1a1a1a;
+      --selected-background: #fff;
+      --selected-foreground: #000;
+      --focus-outline: #ccc;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page-background: #fff;
+      --foreground: #1f2328;
+      --border: #ccc;
+      --sidebar-background: #f6f8fa;
+      --sidebar-border: #d0d7de;
+      --hover-background: #eaeef2;
+      --selected-background: #1f2328;
+      --selected-foreground: #fff;
+      --focus-outline: #57606a;
+    }
+
     body {
       min-height: 100vh;
       margin: 0;
-      background: #000;
-      color: #fff;
+      background: var(--page-background);
+      color: var(--foreground);
       font-family: Inter, "Noto Sans SC", sans-serif;
     }
 
@@ -28,8 +108,8 @@
       height: 100dvh;
       gap: 1.25rem;
       padding: 1.5rem 0 1rem;
-      border-right: 1px solid #333;
-      background: #090909;
+      border-right: 1px solid var(--sidebar-border);
+      background: var(--sidebar-background);
     }
 
     .sidebar-avatar {
@@ -38,6 +118,10 @@
       width: calc(100% - 5em);
       aspect-ratio: 1;
       filter: invert(1);
+    }
+
+    :root[data-theme="light"] .sidebar-avatar {
+      filter: none;
     }
 
     .avatar-frame {
@@ -49,7 +133,7 @@
     }
 
     .sidebar-avatar:focus-visible {
-      outline: 2px solid #fff;
+      outline: 2px solid var(--foreground);
       outline-offset: 4px;
     }
 
@@ -62,7 +146,7 @@
       border: 0;
       padding: 0.25rem 1rem;
       background: transparent;
-      color: inherit;
+      color: var(--foreground);
       font: inherit;
       text-align: left;
       cursor: pointer;
@@ -71,17 +155,105 @@
 
     .sidebar-button:hover,
     .sidebar-button:focus-visible {
-      background: #1a1a1a;
+      background: var(--hover-background);
     }
 
     .sidebar-button[aria-pressed="true"] {
-      background: #fff;
-      color: #000;
+      background: var(--selected-background);
+      color: var(--selected-foreground);
       font-weight: 600;
     }
 
     .sidebar-button:focus-visible {
-      outline: 2px solid #ccc;
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 2px;
+    }
+
+    .display-controls {
+      position: fixed;
+      z-index: 2;
+      top: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .theme-toggle,
+    .language-toggle {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.15rem;
+      box-sizing: border-box;
+      width: 3.8rem;
+      padding: 0.2rem 0.125rem;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--foreground);
+      cursor: pointer;
+    }
+
+    .theme-toggle::before,
+    .language-toggle::before {
+      position: absolute;
+      z-index: 0;
+      top: 50%;
+      left: 0.2rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: var(--foreground);
+      content: "";
+      pointer-events: none;
+      transform: translateY(-50%);
+      transition: transform 0.25s ease;
+    }
+
+    .theme-toggle[data-theme="light"]::before,
+    .language-toggle[data-lang="en"]::before {
+      transform: translate(1.65rem, -50%);
+    }
+
+    .theme-icon,
+    .language-option {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      flex: 0 0 1.5rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      place-items: center;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      line-height: 1;
+      opacity: 0.65;
+      transform: scale(0.9);
+      transition: color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .language-option {
+      font-size: 0.75rem;
+    }
+
+    .theme-toggle[data-theme="light"] .theme-icon-light,
+    .theme-toggle[data-theme="dark"] .theme-icon-dark,
+    .language-toggle[data-lang="zh"] .language-option-zh,
+    .language-toggle[data-lang="en"] .language-option-en {
+      color: var(--page-background);
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .theme-toggle:hover,
+    .language-toggle:hover {
+      background: var(--hover-background);
+    }
+
+    .theme-toggle:focus-visible,
+    .language-toggle:focus-visible {
+      outline: 2px solid var(--foreground);
       outline-offset: 2px;
     }
 
@@ -89,22 +261,108 @@
       .sidebar {
         width: min(14rem, 75vw);
       }
+
+      .display-controls {
+        top: auto;
+        right: auto;
+        bottom: 1rem;
+        left: 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .theme-toggle::before,
+      .language-toggle::before,
+      .theme-icon,
+      .language-option {
+        transition: none;
+      }
     }
   </style>
 </head>
 <body>
-  <aside class="sidebar" aria-label="侧边栏">
-    <a class="sidebar-avatar" href="index.html" aria-label="返回主页">
+  <div class="display-controls" role="group" aria-label="显示设置" data-en-aria-label="Display settings">
+    <button class="theme-toggle" type="button" data-theme="dark" aria-label="切换到亮色模式" aria-pressed="false">
+      <span class="theme-icon theme-icon-dark" aria-hidden="true">☾</span>
+      <span class="theme-icon theme-icon-light" aria-hidden="true">☀</span>
+    </button>
+    <button class="language-toggle" type="button" data-lang="zh" aria-label="切换到英文" aria-pressed="false">
+      <span class="language-option language-option-zh" aria-hidden="true">中</span>
+      <span class="language-option language-option-en" aria-hidden="true">EN</span>
+    </button>
+  </div>
+  <aside class="sidebar" aria-label="侧边栏" data-en-aria-label="Sidebar">
+    <a class="sidebar-avatar" href="index.html" aria-label="返回主页" data-en-aria-label="Return to home">
       <iframe class="avatar-frame" src="sub-pages/avatar/avatar-with-xyz.html" title="xyz"></iframe>
     </a>
-    <nav class="sidebar-nav" aria-label="分类">
-      <button class="sidebar-button" type="button" aria-pressed="false">项目</button>
-      <button class="sidebar-button" type="button" aria-pressed="false">笔记</button>
-      <button class="sidebar-button" type="button" aria-pressed="false">媒体库</button>
-      <button class="sidebar-button" type="button" aria-pressed="false">链接</button>
+    <nav class="sidebar-nav" aria-label="分类" data-en-aria-label="Categories">
+      <button class="sidebar-button" type="button" aria-pressed="false" data-en="Projects">项目</button>
+      <button class="sidebar-button" type="button" aria-pressed="false" data-en="Notes">笔记</button>
+      <button class="sidebar-button" type="button" aria-pressed="false" data-en="Media">媒体库</button>
+      <button class="sidebar-button" type="button" aria-pressed="false" data-en="Links">链接</button>
     </nav>
   </aside>
   <script>
+    const listThemeToggle = document.querySelector(".theme-toggle");
+    const listLanguageToggle = document.querySelector(".language-toggle");
+    let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
+
+    function updateListThemeLabel() {
+      const nextTheme = currentListTheme === "dark" ? "light" : "dark";
+      listThemeToggle.setAttribute("aria-label", currentListLanguage === "en"
+        ? `Switch to ${nextTheme} theme`
+        : `切换到${nextTheme === "light" ? "亮色" : "暗色"}模式`);
+    }
+
+    function setListTheme(theme) {
+      currentListTheme = theme;
+      document.documentElement.dataset.theme = theme;
+      listThemeToggle.dataset.theme = theme;
+      listThemeToggle.setAttribute("aria-pressed", String(theme === "light"));
+      updateListThemeLabel();
+    }
+
+    function setListLanguage(language) {
+      currentListLanguage = language;
+      document.documentElement.dataset.lang = language;
+      document.documentElement.lang = language === "en" ? "en" : "zh-CN";
+      listLanguageToggle.dataset.lang = language;
+      listLanguageToggle.setAttribute("aria-label", language === "zh" ? "切换到英文" : "Switch to Chinese");
+      listLanguageToggle.setAttribute("aria-pressed", String(language === "en"));
+
+      document.querySelectorAll("[data-en]").forEach((element) => {
+        if (element.dataset.zhText === undefined) element.dataset.zhText = element.textContent;
+        element.textContent = language === "en" ? element.dataset.en : element.dataset.zhText;
+      });
+
+      document.querySelectorAll("[data-en-aria-label]").forEach((element) => {
+        if (element.dataset.zhAriaLabel === undefined) {
+          element.dataset.zhAriaLabel = element.getAttribute("aria-label") || "";
+        }
+        element.setAttribute("aria-label", language === "en"
+          ? element.dataset.enAriaLabel
+          : element.dataset.zhAriaLabel);
+      });
+
+      updateListThemeLabel();
+    }
+
+    listThemeToggle.addEventListener("click", () => {
+      const nextTheme = currentListTheme === "dark" ? "light" : "dark";
+      setListTheme(nextTheme);
+      saveListPreference("xyz-list-theme", nextTheme);
+    });
+
+    listLanguageToggle.addEventListener("click", () => {
+      const nextLanguage = currentListLanguage === "zh" ? "en" : "zh";
+      setListLanguage(nextLanguage);
+      saveListPreference("xyz-list-language", nextLanguage);
+    });
+
+    setListTheme(currentListTheme);
+    setListLanguage(currentListLanguage);
+
     const sidebarButtons = document.querySelectorAll(".sidebar-button");
 
     sidebarButtons.forEach((button) => {
