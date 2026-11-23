@@ -26,6 +26,11 @@ function applyPageLanguage(language) {
         : element.dataset[chineseKey]);
     });
   });
+
+  document.querySelectorAll("[data-en-title]").forEach((element) => {
+    if (element.dataset.zhTitle === undefined) element.dataset.zhTitle = element.title;
+    element.title = language === "en" ? element.dataset.enTitle : element.dataset.zhTitle;
+  });
 }
 
 window.addEventListener("message", (event) => {

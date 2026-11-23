@@ -71,6 +71,7 @@
 
     :root {
       color-scheme: dark;
+      --sidebar-width: 14rem;
       --page-background: #000;
       --foreground: #fff;
       --border: #444;
@@ -108,7 +109,7 @@
       inset: 0 auto 0 0;
       display: grid;
       align-content: start;
-      width: 14rem;
+      width: var(--sidebar-width);
       height: 100vh;
       height: 100dvh;
       gap: 1.25rem;
@@ -172,6 +173,30 @@
     .sidebar-button:focus-visible {
       outline: 2px solid var(--focus-outline);
       outline-offset: 2px;
+    }
+
+    .page-content {
+      min-height: 100vh;
+      margin-left: var(--sidebar-width);
+      background: var(--page-background);
+    }
+
+    .projects-frame {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      border: 0;
+    }
+
+    @supports (frame-sizing: content-height) {
+      .projects-frame {
+        frame-sizing: content-height;
+      }
+    }
+
+    :root[data-section]:not([data-section="projects"]) .projects-frame {
+      display: none;
     }
 
     .display-controls {
@@ -262,8 +287,12 @@
     }
 
     @media (max-width: 24rem) {
+      :root {
+        --sidebar-width: min(14rem, 75vw);
+      }
+
       .sidebar {
-        width: min(14rem, 75vw);
+        width: var(--sidebar-width);
       }
     }
 
@@ -299,11 +328,24 @@
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="links" data-en="Links">链接</button>
     </nav>
   </aside>
+  <main class="page-content" aria-label="页面内容" data-en-aria-label="Page content">
+    <iframe class="projects-frame" src="sub-pages/projects/projects.html" title="项目列表" data-en-title="Project list"></iframe>
+  </main>
   <script>
     const listThemeToggle = document.querySelector(".theme-toggle");
     const listLanguageToggle = document.querySelector(".language-toggle");
+    const projectsFrame = document.querySelector(".projects-frame");
+    const supportsProjectsFrameSizing = CSS.supports("frame-sizing: content-height");
     let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
+
+    function sendListThemeToProjectsFrame() {
+      projectsFrame.contentWindow.postMessage({ type: "theme:change", theme: currentListTheme }, "*");
+    }
+
+    function sendListLanguageToProjectsFrame() {
+      projectsFrame.contentWindow.postMessage({ type: "language:change", language: currentListLanguage }, "*");
+    }
 
     function updateListThemeLabel() {
       const nextTheme = currentListTheme === "dark" ? "light" : "dark";
@@ -318,6 +360,7 @@
       listThemeToggle.dataset.theme = theme;
       listThemeToggle.setAttribute("aria-pressed", String(theme === "light"));
       updateListThemeLabel();
+      sendListThemeToProjectsFrame();
     }
 
     function setListLanguage(language) {
@@ -342,7 +385,13 @@
           : element.dataset.zhAriaLabel);
       });
 
+      document.querySelectorAll("[data-en-title]").forEach((element) => {
+        if (element.dataset.zhTitle === undefined) element.dataset.zhTitle = element.title;
+        element.title = language === "en" ? element.dataset.enTitle : element.dataset.zhTitle;
+      });
+
       updateListThemeLabel();
+      sendListLanguageToProjectsFrame();
     }
 
     listThemeToggle.addEventListener("click", () => {
@@ -359,6 +408,29 @@
 
     setListTheme(currentListTheme);
     setListLanguage(currentListLanguage);
+
+    function syncProjectsFrame() {
+      sendListThemeToProjectsFrame();
+      sendListLanguageToProjectsFrame();
+      if (!supportsProjectsFrameSizing) {
+        projectsFrame.contentWindow.postMessage({ type: "projects-page:request-size" }, "*");
+      }
+    }
+
+    if (!supportsProjectsFrameSizing) {
+      window.addEventListener("message", (event) => {
+        if (event.source !== projectsFrame.contentWindow) return;
+
+        const message = event.data;
+        if (!message || message.type !== "projects-page:resize") return;
+        if (!Number.isFinite(message.height) || message.height < 0) return;
+
+        projectsFrame.style.height = `${Math.ceil(message.height)}px`;
+      });
+    }
+
+    projectsFrame.addEventListener("load", syncProjectsFrame);
+    syncProjectsFrame();
 
     const sidebarButtons = document.querySelectorAll(".sidebar-button");
     const currentSection = document.documentElement.dataset.section;

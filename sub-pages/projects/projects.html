@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en="Projects - xyz">项目 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="../embedded-scroll.js"></script>
+  <script src="../language.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      --page-background: #000;
+      --foreground: #fff;
+      --muted: #bbb;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page-background: #fff;
+      --foreground: #1f2328;
+      --muted: #57606a;
+    }
+
+    html,
+    body {
+      width: 100%;
+      margin: 0;
+      background: var(--page-background);
+      color: var(--foreground);
+      font-family: Inter, "Noto Sans SC", sans-serif;
+    }
+
+    .project-sections {
+      padding: 2rem clamp(1rem, 3vw, 3rem);
+    }
+
+    .project-sections h1 {
+      margin: 0 0 1.5rem;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .project-sections h2 {
+      margin: 1.75rem 0 0.25rem;
+      color: var(--muted);
+      font-size: clamp(1.25rem, 3vw, 2rem);
+    }
+
+    .project-frame {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      border: 0;
+    }
+
+    @supports (frame-sizing: content-height) {
+      .project-frame {
+        frame-sizing: content-height;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="project-sections" aria-label="项目列表" data-en-aria-label="Project list">
+    <h1 data-en="Projects">项目</h1>
+    <h2 data-en="Games">游戏</h2>
+    <iframe class="project-frame games-frame" src="games/games.html" title="游戏项目" data-en-title="Game projects"></iframe>
+    <h2 data-en="Tools">工具</h2>
+    <iframe class="project-frame tools-frame" src="tools/tools.html" title="工具项目" data-en-title="Tool projects"></iframe>
+    <h2 data-en="Other">其它</h2>
+    <iframe class="project-frame other-frame" src="others/others.html" title="其它项目" data-en-title="Other projects"></iframe>
+  </main>
+  <script>
+    const projectSections = document.querySelector(".project-sections");
+    const projectFrames = [
+      {
+        frame: document.querySelector(".games-frame"),
+        requestType: "games-frame:request-size",
+        resizeType: "games-frame:resize"
+      },
+      {
+        frame: document.querySelector(".tools-frame"),
+        requestType: "tools-frame:request-size",
+        resizeType: "tools-frame:resize"
+      },
+      {
+        frame: document.querySelector(".other-frame"),
+        requestType: "other-frame:request-size",
+        resizeType: "other-frame:resize"
+      }
+    ];
+    const supportsFrameSizing = CSS.supports("frame-sizing: content-height");
+    let resizeScheduled = false;
+
+    function sendProjectHeight() {
+      if (typeof window.requestResize === "function") {
+        window.requestResize();
+        return;
+      }
+
+      window.parent.postMessage({
+        type: "projects-page:resize",
+        height: projectSections.scrollHeight
+      }, "*");
+    }
+
+    function scheduleProjectHeight() {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      window.requestAnimationFrame(() => {
+        resizeScheduled = false;
+        sendProjectHeight();
+      });
+    }
+
+    function sendThemeToProjectFrame(frame) {
+      const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+      frame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
+    }
+
+    function sendLanguageToProjectFrame(frame) {
+      const language = document.documentElement.dataset.lang === "en" ? "en" : "zh";
+      frame.contentWindow.postMessage({ type: "language:change", language }, "*");
+    }
+
+    function syncProjectFrame(frame, requestType) {
+      sendThemeToProjectFrame(frame);
+      sendLanguageToProjectFrame(frame);
+      if (!supportsFrameSizing) {
+        frame.contentWindow.postMessage({ type: requestType }, "*");
+      }
+    }
+
+    window.addEventListener("message", (event) => {
+      const message = event.data;
+      if (event.source === window.parent) {
+        if (message && message.type === "theme:change" &&
+            (message.theme === "dark" || message.theme === "light")) {
+          document.documentElement.dataset.theme = message.theme;
+          projectFrames.forEach(({ frame }) => sendThemeToProjectFrame(frame));
+          return;
+        }
+        if (message && message.type === "language:change" &&
+            (message.language === "zh" || message.language === "en")) {
+          projectFrames.forEach(({ frame }) => sendLanguageToProjectFrame(frame));
+          return;
+        }
+        if (message && message.type === "projects-page:request-size") {
+          scheduleProjectHeight();
+        }
+        return;
+      }
+
+      const projectFrame = projectFrames.find(({ frame }) => event.source === frame.contentWindow);
+      if (!projectFrame || supportsFrameSizing) return;
+      if (!message || message.type !== projectFrame.resizeType) return;
+      if (!Number.isFinite(message.height) || message.height < 0) return;
+
+      projectFrame.frame.style.height = `${Math.ceil(message.height)}px`;
+    });
+
+    projectFrames.forEach(({ frame, requestType }) => {
+      frame.addEventListener("load", () => syncProjectFrame(frame, requestType));
+      syncProjectFrame(frame, requestType);
+    });
+
+    new ResizeObserver(scheduleProjectHeight).observe(projectSections);
+    window.addEventListener("resize", scheduleProjectHeight);
+    scheduleProjectHeight();
+  </script>
+</body>
+</html>
