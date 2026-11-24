@@ -24,6 +24,9 @@
       --card-background: #090909;
       --tag-border: #444;
       --tag-foreground: #ccc;
+      --tag-hover-background: #181818;
+      --tag-hover-border: #666;
+      --tag-hover-foreground: #eee;
       --focus-outline: #fff;
     }
 
@@ -36,6 +39,9 @@
       --card-background: #f6f8fa;
       --tag-border: #d0d7de;
       --tag-foreground: #57606a;
+      --tag-hover-background: #edf2f7;
+      --tag-hover-border: #b6c4d2;
+      --tag-hover-foreground: #1f2328;
       --focus-outline: #1f2328;
     }
 
@@ -134,12 +140,17 @@
       font: inherit;
       font-size: 0.8rem;
       cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
     }
 
     .media-tag:hover,
     .media-tag:focus-visible {
-      border-color: var(--foreground);
-      color: var(--foreground);
+      border-color: var(--tag-hover-border);
+      background-color: var(--tag-hover-background);
+      color: var(--tag-hover-foreground);
     }
 
     .media-tag:focus-visible {
@@ -174,13 +185,13 @@
       transition: transform 0.3s ease;
     }
 
-    .media-card:hover .media-open-hint::before,
-    .media-card:focus-within .media-open-hint::before {
+    .media-card:hover:not(:has(.media-tag:hover)) .media-open-hint::before,
+    .media-card:focus-within:not(:has(.media-tag:focus-visible)) .media-open-hint::before {
       transform: scaleX(1);
     }
 
-    .media-card:hover .media-open-hint,
-    .media-card:focus-within .media-open-hint {
+    .media-card:hover:not(:has(.media-tag:hover)) .media-open-hint,
+    .media-card:focus-within:not(:has(.media-tag:focus-visible)) .media-open-hint {
       color: #fff;
     }
 
@@ -205,7 +216,8 @@
 
     @media (prefers-reduced-motion: reduce) {
       .media-card,
-      .media-open-hint::before {
+      .media-open-hint::before,
+      .media-tag {
         transition: none;
       }
     }
