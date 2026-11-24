@@ -18,3 +18,11 @@
 ## 图标鸣谢
 
 网页使用的社交平台及邮件图标来自 [Tabler Icons](https://github.com/tabler/tabler-icons)，并采用 [MIT 许可证](https://github.com/tabler/tabler-icons/blob/main/LICENSE)授权。
+
+## 字体鸣谢
+
+网页通过 Google Fonts 加载 Inter 和 Noto Sans SC 字体，两者均采用 [SIL Open Font License 1.1](https://scripts.sil.org/OFL) 授权。详见 [Inter 字体许可证](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt)和 [Noto Sans SC 字体许可证](https://github.com/google/fonts/blob/main/ofl/notosanssc/OFL.txt)。
+
+## 授权协议
+
+本仓库中的源码采用 [MIT 许可证](LICENSE)。除源码外的网页内容均采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权，包括但不限于文字、文章、图片及任何格式的媒体；另有单独授权或署名说明的内容除外。第三方材料仍遵循其各自的授权协议。

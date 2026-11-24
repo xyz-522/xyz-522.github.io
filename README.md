@@ -18,3 +18,11 @@ This is a static website with no build step or package dependencies. Open `index
 ## Icon attribution
 
 The social and mail icons used on the website are from [Tabler Icons](https://github.com/tabler/tabler-icons) and are licensed under the [MIT License](https://github.com/tabler/tabler-icons/blob/main/LICENSE).
+
+## Font attribution
+
+The website loads the Inter and Noto Sans SC fonts from Google Fonts. Both fonts are licensed under the [SIL Open Font License 1.1](https://scripts.sil.org/OFL); see the [Inter license](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt) and the [Noto Sans SC license](https://github.com/google/fonts/blob/main/ofl/notosanssc/OFL.txt).
+
+## License
+
+Source code in this repository is licensed under the [MIT License](LICENSE). Website content other than source code, including but not limited to text, articles, images, and media in any format, is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), unless a separate license or attribution is indicated. Third-party materials retain their own licenses.
