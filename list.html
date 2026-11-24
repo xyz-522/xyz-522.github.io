@@ -59,6 +59,8 @@
       ["zh", "en"],
       "zh"
     );
+    document.documentElement.dataset.sidebarOpen =
+      String(!window.matchMedia("(max-width: 48rem)").matches);
   </script>
   <link rel="icon" type="image/svg+xml" href="sub-pages/avatar/avatar.svg">
   <title data-en="List - xyz">list - xyz</title>
@@ -110,6 +112,7 @@
     .sidebar {
       position: fixed;
       inset: 0 auto 0 0;
+      z-index: 4;
       display: grid;
       align-content: start;
       width: var(--sidebar-width);
@@ -119,6 +122,61 @@
       padding: 1.5rem 0 1rem;
       border-right: 1px solid var(--sidebar-border);
       background: var(--sidebar-background);
+      transition: transform 0.25s ease;
+    }
+
+    :root[data-sidebar-open="false"] .sidebar {
+      transform: translateX(-100%);
+    }
+
+    .sidebar-toggle {
+      position: fixed;
+      z-index: 6;
+      top: 0.5rem;
+      left: 0.5rem;
+      display: grid;
+      width: 2.25rem;
+      height: 2.25rem;
+      place-items: center;
+      padding: 0;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      background: var(--sidebar-background);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: left 0.3s ease, top 0.3s ease, background-color 0.2s ease;
+    }
+
+    .sidebar-toggle-space {
+      width: 2.25rem;
+      height: 2.25rem;
+      flex: 0 0 2.25rem;
+    }
+
+    .sidebar-toggle-icon {
+      width: 0;
+      height: 0;
+      border-top: 0.35rem solid transparent;
+      border-bottom: 0.35rem solid transparent;
+      border-left: 0.5rem solid currentColor;
+      transition: transform 0.3s ease;
+    }
+
+    :root[data-sidebar-open="true"] .sidebar-toggle-icon {
+      transform: rotate(180deg);
+    }
+
+    .sidebar-toggle:hover {
+      background: var(--hover-background);
+    }
+
+    .sidebar-toggle:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 2px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
     }
 
     .sidebar-avatar {
@@ -276,6 +334,12 @@
       min-height: 100vh;
       margin-left: var(--sidebar-width);
       background: var(--page-background);
+      transition: margin-left 0.25s ease, padding-top 0.25s ease;
+    }
+
+    :root[data-sidebar-open="false"] .page-content {
+      margin-left: 0;
+      padding-top: 2.75rem;
     }
 
     .projects-frame,
@@ -401,13 +465,35 @@
       outline-offset: 2px;
     }
 
-    @media (max-width: 24rem) {
+    @media (max-width: 48rem) {
       :root {
-        --sidebar-width: min(14rem, 75vw);
+        --sidebar-width: min(20rem, 85vw);
       }
 
       .sidebar {
         width: var(--sidebar-width);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        box-shadow: 0 0 2rem rgb(0 0 0 / 0.25);
+      }
+
+      .page-content {
+        margin-left: 0;
+        padding-top: 3rem;
+      }
+
+      :root[data-sidebar-open="true"] .sidebar {
+        transform: translateX(0);
+      }
+
+      .sidebar-backdrop:not([hidden]) {
+        position: fixed;
+        z-index: 3;
+        inset: 0;
+        display: block;
+        width: 100%;
+        border: 0;
+        background: rgb(0 0 0 / 0.45);
       }
     }
 
@@ -416,6 +502,10 @@
       .language-toggle::before,
       .theme-icon,
       .language-option,
+      .sidebar,
+      .sidebar-toggle,
+      .sidebar-toggle-icon,
+      .page-content,
       .project-subnav,
       .project-subnav-button,
       .media-subnav,
@@ -428,7 +518,7 @@
   </style>
 </head>
 <body>
-  <aside class="sidebar" aria-label="侧边栏" data-en-aria-label="Sidebar">
+  <aside class="sidebar" id="site-sidebar" aria-label="侧边栏" data-en-aria-label="Sidebar">
     <a class="sidebar-avatar" href="index.html" aria-label="返回主页" data-en-aria-label="Return to home">
       <iframe class="avatar-frame" src="sub-pages/avatar/avatar-with-xyz.html" title="xyz"></iframe>
     </a>
@@ -441,6 +531,7 @@
         <span class="language-option language-option-zh" aria-hidden="true">中</span>
         <span class="language-option language-option-en" aria-hidden="true">EN</span>
       </button>
+      <span class="sidebar-toggle-space" aria-hidden="true"></span>
     </div>
     <nav class="sidebar-nav" aria-label="分类" data-en-aria-label="Categories">
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="projects" data-en="Projects">项目</button>
@@ -458,6 +549,10 @@
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="links" data-en="Links">链接</button>
     </nav>
   </aside>
+  <button class="sidebar-backdrop" type="button" aria-label="关闭侧边栏" data-en-aria-label="Close sidebar" hidden></button>
+  <button class="sidebar-toggle" type="button" aria-controls="site-sidebar" aria-expanded="true" aria-label="收起侧边栏">
+    <span class="sidebar-toggle-icon" aria-hidden="true"></span>
+  </button>
   <main class="page-content" aria-label="页面内容" data-en-aria-label="Page content">
     <iframe class="projects-frame" src="sub-pages/projects/projects-list.html" title="项目列表" data-en-title="Project list"></iframe>
     <iframe class="links-frame" src="sub-pages/links/links-list.html" title="链接列表" data-en-title="Links"></iframe>
@@ -468,6 +563,13 @@
     // ===== 元素引用与页面状态 =====
     const listThemeToggle = document.querySelector(".theme-toggle");
     const listLanguageToggle = document.querySelector(".language-toggle");
+    const listSidebarToggle = document.querySelector(".sidebar-toggle");
+    const listSidebarToggleIcon = document.querySelector(".sidebar-toggle-icon");
+    const listSidebarToggleSpace = document.querySelector(".sidebar-toggle-space");
+    const listSidebar = document.querySelector(".sidebar");
+    const listSidebarBackdrop = document.querySelector(".sidebar-backdrop");
+    const listNarrowLayout = window.matchMedia("(max-width: 48rem)");
+    let wasNarrowListLayout = listNarrowLayout.matches;
     const projectsFrame = document.querySelector(".projects-frame");
     const linksFrame = document.querySelector(".links-frame");
     const mediaFrame = document.querySelector(".media-frame");
@@ -677,6 +779,50 @@
       });
     }
 
+    function updateListSidebarToggleLabel() {
+      const isOpen = document.documentElement.dataset.sidebarOpen === "true";
+      listSidebarToggle.setAttribute("aria-label", currentListLanguage === "en"
+        ? `${isOpen ? "Collapse" : "Expand"} sidebar`
+        : `${isOpen ? "收起" : "展开"}侧边栏`);
+    }
+
+    function setListSidebarOpen(isOpen, shouldAnimate = true) {
+      const wasOpen = document.documentElement.dataset.sidebarOpen === "true";
+      if (!shouldAnimate) listSidebarToggle.style.transition = "none";
+
+      if (isOpen) {
+        const controlPosition = listSidebarToggleSpace.getBoundingClientRect();
+        const sidebarOffset = wasOpen ? 0 : listSidebar.getBoundingClientRect().width;
+        listSidebarToggle.style.left = `${controlPosition.left + sidebarOffset}px`;
+        listSidebarToggle.style.top = `${controlPosition.top}px`;
+      } else {
+        listSidebarToggle.style.left = "0.5rem";
+        listSidebarToggle.style.top = "0.5rem";
+      }
+
+      document.documentElement.dataset.sidebarOpen = String(isOpen);
+      listSidebarToggle.setAttribute("aria-expanded", String(isOpen));
+      listSidebarBackdrop.hidden = !listNarrowLayout.matches || !isOpen;
+      updateListSidebarToggleLabel();
+
+      if (!shouldAnimate) {
+        void listSidebarToggle.offsetWidth;
+        listSidebarToggle.style.removeProperty("transition");
+      }
+    }
+
+    function syncListSidebarLayout() {
+      const isNarrowLayout = listNarrowLayout.matches;
+      if (isNarrowLayout === wasNarrowListLayout) {
+        if (document.documentElement.dataset.sidebarOpen === "true") {
+          setListSidebarOpen(true);
+        }
+        return;
+      }
+      wasNarrowListLayout = isNarrowLayout;
+      setListSidebarOpen(!isNarrowLayout);
+    }
+
     function navigateToNote(id) {
       if (!noteIds.has(id)) return;
       setSelectedSection("notes");
@@ -854,7 +1000,10 @@
     mediaFrame.addEventListener("load", syncMediaFrame);
     notesFrame.addEventListener("load", syncNotesFrame);
     window.addEventListener("scroll", scheduleProjectSubnavUpdate);
-    window.addEventListener("resize", scheduleProjectSubnavUpdate);
+    window.addEventListener("resize", () => {
+      scheduleProjectSubnavUpdate();
+      syncListSidebarLayout();
+    });
     syncProjectsFrame();
     syncLinksFrame();
     syncMediaFrame();
@@ -908,6 +1057,7 @@
       });
 
       updateListThemeLabel();
+      updateListSidebarToggleLabel();
       sendListLanguageToProjectsFrame();
       linksFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
       mediaFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
@@ -927,6 +1077,24 @@
       saveListPreference("xyz-list-language", nextLanguage);
     });
 
+    listSidebarToggle.addEventListener("click", () => {
+      setListSidebarOpen(document.documentElement.dataset.sidebarOpen !== "true");
+    });
+
+    listSidebarBackdrop.addEventListener("click", () => {
+      setListSidebarOpen(false);
+      listSidebarToggle.focus();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && listNarrowLayout.matches &&
+          document.documentElement.dataset.sidebarOpen === "true") {
+        setListSidebarOpen(false);
+        listSidebarToggle.focus();
+      }
+    });
+
+    setListSidebarOpen(document.documentElement.dataset.sidebarOpen === "true", false);
     setListTheme(currentListTheme);
     setListLanguage(currentListLanguage);
     syncProjectsFrame();
