@@ -179,7 +179,8 @@
     }
 
     .project-subnav,
-    .media-subnav {
+    .media-subnav,
+    .notes-subnav {
       display: grid;
       grid-template-rows: 0fr;
       overflow: hidden;
@@ -193,7 +194,8 @@
     }
 
     :root[data-section="projects"] .project-subnav,
-    :root[data-section="media"] .media-subnav {
+    :root[data-section="media"] .media-subnav,
+    :root[data-section="notes"] .notes-subnav {
       grid-template-rows: 1fr;
       opacity: 1;
       visibility: visible;
@@ -204,7 +206,8 @@
     }
 
     .project-subnav-items,
-    .media-subnav-items {
+    .media-subnav-items,
+    .notes-subnav-items {
       position: relative;
       min-height: 0;
       overflow: hidden;
@@ -212,7 +215,8 @@
     }
 
     .project-subnav-items::before,
-    .media-subnav-items::before {
+    .media-subnav-items::before,
+    .notes-subnav-items::before {
       position: absolute;
       top: 0.0rem;
       bottom: 0.0rem;
@@ -224,7 +228,8 @@
     }
 
     .project-subnav-button,
-    .media-subnav-button {
+    .media-subnav-button,
+    .notes-subnav-button {
       width: 100%;
       border: 0;
       padding: 0.25rem 1rem;
@@ -244,19 +249,24 @@
     .project-subnav-button:focus-visible,
     .media-subnav-button:hover,
     .media-subnav-button:focus-visible,
-    .media-subnav-button[aria-pressed="true"] {
+    .notes-subnav-button:hover,
+    .notes-subnav-button:focus-visible,
+    .media-subnav-button[aria-pressed="true"],
+    .notes-subnav-button[aria-pressed="true"] {
       background: var(--hover-background);
       color: var(--foreground);
       padding-left: 1.2rem;
     }
 
     .project-subnav-button:focus-visible,
-    .media-subnav-button:focus-visible {
+    .media-subnav-button:focus-visible,
+    .notes-subnav-button:focus-visible {
       outline: 2px solid var(--focus-outline);
       outline-offset: 2px;
     }
 
-    .project-subnav-button[aria-pressed="true"] {
+    .project-subnav-button[aria-pressed="true"],
+    .notes-subnav-button[aria-pressed="true"] {
       background: var(--hover-background);
       color: var(--foreground);
       padding-left: 1.2rem;
@@ -270,7 +280,8 @@
 
     .projects-frame,
     .links-frame,
-    .media-frame {
+    .media-frame,
+    .notes-frame {
       display: block;
       width: 100%;
       height: auto;
@@ -281,7 +292,8 @@
     @supports (frame-sizing: content-height) {
       .projects-frame,
       .links-frame,
-      .media-frame {
+      .media-frame,
+      .notes-frame {
         frame-sizing: content-height;
       }
     }
@@ -295,6 +307,10 @@
     }
 
     :root[data-section]:not([data-section="media"]) .media-frame {
+      display: none;
+    }
+
+    :root[data-section]:not([data-section="notes"]) .notes-frame {
       display: none;
     }
 
@@ -403,7 +419,9 @@
       .project-subnav,
       .project-subnav-button,
       .media-subnav,
-      .media-subnav-button {
+      .media-subnav-button,
+      .notes-subnav,
+      .notes-subnav-button {
         transition: none;
       }
     }
@@ -430,6 +448,9 @@
         <div class="project-subnav-items"></div>
       </div>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="notes" data-en="Notes">笔记</button>
+      <div class="notes-subnav" role="group" aria-label="笔记列表" data-en-aria-label="Notes">
+        <div class="notes-subnav-items"></div>
+      </div>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="media" data-en="Media">媒体</button>
       <div class="media-subnav" role="group" aria-label="媒体标签" data-en-aria-label="Media tags">
         <div class="media-subnav-items"></div>
@@ -441,6 +462,7 @@
     <iframe class="projects-frame" src="sub-pages/projects/projects-list.html" title="项目列表" data-en-title="Project list"></iframe>
     <iframe class="links-frame" src="sub-pages/links/links-list.html" title="链接列表" data-en-title="Links"></iframe>
     <iframe class="media-frame" src="sub-pages/media/media-list.html" title="媒体列表" data-en-title="Media list"></iframe>
+    <iframe class="notes-frame" src="sub-pages/notes/notes-list.html" title="笔记列表" data-en-title="Notes list"></iframe>
   </main>
   <script>
     // ===== 元素引用与页面状态 =====
@@ -449,18 +471,24 @@
     const projectsFrame = document.querySelector(".projects-frame");
     const linksFrame = document.querySelector(".links-frame");
     const mediaFrame = document.querySelector(".media-frame");
+    const notesFrame = document.querySelector(".notes-frame");
     const projectSubnav = document.querySelector(".project-subnav");
     const projectSubnavItems = document.querySelector(".project-subnav-items");
     const mediaSubnav = document.querySelector(".media-subnav");
     const mediaSubnavItems = document.querySelector(".media-subnav-items");
+    const notesSubnav = document.querySelector(".notes-subnav");
+    const notesSubnavItems = document.querySelector(".notes-subnav-items");
     const sidebarButtons = Array.from(document.querySelectorAll(".sidebar-button[data-section]"));
     const supportsProjectsFrameSizing = CSS.supports("frame-sizing: content-height");
     const supportsLinksFrameSizing = CSS.supports("frame-sizing: content-height");
     const supportsMediaFrameSizing = CSS.supports("frame-sizing: content-height");
+    const supportsNotesFrameSizing = CSS.supports("frame-sizing: content-height");
     let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
     let pendingProjectScroll = null;
     let currentMediaFilter = null;
+    let activeNoteId = null;
+    const noteIds = new Set();
     let activeProjectSection = null;
     let projectSectionPositions = [];
     let projectSubnavUpdateScheduled = false;
@@ -500,6 +528,14 @@
       mediaFrame.contentWindow.postMessage({ type: "language:change", language: currentListLanguage }, "*");
       if (!supportsMediaFrameSizing) {
         mediaFrame.contentWindow.postMessage({ type: "media-page:request-size" }, "*");
+      }
+    }
+
+    function syncNotesFrame() {
+      notesFrame.contentWindow.postMessage({ type: "theme:change", theme: currentListTheme }, "*");
+      notesFrame.contentWindow.postMessage({ type: "language:change", language: currentListLanguage }, "*");
+      if (!supportsNotesFrameSizing) {
+        notesFrame.contentWindow.postMessage({ type: "notes-page:request-size" }, "*");
       }
     }
 
@@ -594,6 +630,59 @@
       });
     }
 
+    function renderNotesSubnav(notes) {
+      if (!Array.isArray(notes)) return;
+
+      noteIds.clear();
+      notesSubnavItems.replaceChildren();
+      notes.forEach((note) => {
+        if (!note || typeof note.id !== "string" || typeof note.title !== "string") return;
+        const id = note.id.trim();
+        const title = note.title.trim();
+        if (!id || !title || noteIds.has(id)) return;
+
+        noteIds.add(id);
+        const button = document.createElement("button");
+        button.className = "notes-subnav-button";
+        button.type = "button";
+        button.dataset.noteId = id;
+        button.setAttribute("aria-pressed", String(id === activeNoteId));
+        button.textContent = title;
+        notesSubnavItems.append(button);
+      });
+      if (!noteIds.has(activeNoteId)) activeNoteId = null;
+    }
+
+    function setActiveNote(id) {
+      activeNoteId = noteIds.has(id) ? id : null;
+      notesSubnavItems.querySelectorAll(".notes-subnav-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.noteId === activeNoteId));
+      });
+    }
+
+    function findNotesSubnavButton(id) {
+      return Array.from(notesSubnavItems.querySelectorAll(".notes-subnav-button"))
+        .find((button) => button.dataset.noteId === id) || null;
+    }
+
+    function setSelectedSection(section) {
+      document.documentElement.dataset.section = section;
+      sidebarButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.section === section));
+      });
+    }
+
+    function navigateToNote(id) {
+      if (!noteIds.has(id)) return;
+      setSelectedSection("notes");
+      setActiveNote(id);
+      notesFrame.contentWindow.postMessage({ type: "notes-page:navigate", id }, "*");
+      window.scrollTo({
+        top: notesFrame.getBoundingClientRect().top + window.scrollY,
+        behavior: "smooth"
+      });
+    }
+
     function sendProjectScrollRequest(section) {
       const type = section === "header"
         ? "projects-page:scroll-to-header"
@@ -685,6 +774,32 @@
       selectedTagButton.focus({ preventScroll: true });
     });
 
+    window.addEventListener("message", (event) => {
+      if (event.source !== notesFrame.contentWindow) return;
+
+      const message = event.data;
+      if (!message) return;
+      if (message.type === "notes-page:resize") {
+        if (supportsNotesFrameSizing) return;
+        if (!Number.isFinite(message.height) || message.height < 0) return;
+        notesFrame.style.height = `${Math.ceil(message.height)}px`;
+        return;
+      }
+      if (message.type === "notes-page:notes") {
+        renderNotesSubnav(message.notes);
+        return;
+      }
+      if ((message.type !== "notes-page:note-selected" &&
+          message.type !== "notes-page:note-opened") ||
+          typeof message.id !== "string" || !noteIds.has(message.id)) return;
+
+      setSelectedSection("notes");
+      setActiveNote(message.id);
+      if (message.type === "notes-page:note-selected") {
+        notesFrame.contentWindow.postMessage({ type: "notes-page:navigate", id: message.id }, "*");
+      }
+    });
+
     projectSubnav.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest(".project-subnav-button");
@@ -699,14 +814,23 @@
       requestMediaFilter(button.dataset.mediaTag);
     });
 
+    notesSubnav.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest(".notes-subnav-button");
+      if (!button || !notesSubnav.contains(button)) return;
+      navigateToNote(button.dataset.noteId);
+    });
+
     projectsFrame.addEventListener("load", syncProjectsFrame);
     linksFrame.addEventListener("load", syncLinksFrame);
     mediaFrame.addEventListener("load", syncMediaFrame);
+    notesFrame.addEventListener("load", syncNotesFrame);
     window.addEventListener("scroll", scheduleProjectSubnavUpdate);
     window.addEventListener("resize", scheduleProjectSubnavUpdate);
     syncProjectsFrame();
     syncLinksFrame();
     syncMediaFrame();
+    syncNotesFrame();
 
     // ===== 主题和语言状态更新 =====
     function updateListThemeLabel() {
@@ -725,6 +849,7 @@
       sendListThemeToProjectsFrame();
       linksFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
       mediaFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
+      notesFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
     }
 
     function setListLanguage(language) {
@@ -758,6 +883,7 @@
       sendListLanguageToProjectsFrame();
       linksFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
       mediaFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
+      notesFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
     }
 
     // ===== 主题和语言控件事件 =====
@@ -778,6 +904,7 @@
     syncProjectsFrame();
     syncLinksFrame();
     syncMediaFrame();
+    syncNotesFrame();
 
     // ===== 侧栏分节选择 =====
     const requestedSection = new URLSearchParams(window.location.search).get("section");
@@ -791,12 +918,16 @@
     sidebarButtons.forEach((button) => {
       button.setAttribute("aria-pressed", String(button === selectedSectionButton));
       button.addEventListener("click", () => {
-        document.documentElement.dataset.section = button.dataset.section;
-        sidebarButtons.forEach((item) => {
-          item.setAttribute("aria-pressed", String(item === button));
-        });
+        setSelectedSection(button.dataset.section);
         if (button.dataset.section === "projects") {
           requestProjectScroll("header");
+        } else if (button.dataset.section === "notes") {
+          setActiveNote(null);
+          notesFrame.contentWindow.postMessage({ type: "notes-page:show-list" }, "*");
+          window.scrollTo({
+            top: notesFrame.getBoundingClientRect().top + window.scrollY,
+            behavior: "smooth"
+          });
         } else if (button.dataset.section === "links") {
           window.scrollTo({
             top: linksFrame.getBoundingClientRect().top + window.scrollY,

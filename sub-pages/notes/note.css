@@ -1,0 +1,51 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  --page-background: #000;
+  --foreground: #fff;
+  --muted: #bbb;
+  --link: #58a6ff;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page-background: #fff;
+  --foreground: #1f2328;
+  --muted: #57606a;
+  --link: #0969da;
+}
+
+html,
+body {
+  width: 100%;
+  margin: 0;
+  background: var(--page-background);
+  color: var(--foreground);
+  font-family: Inter, "Noto Sans SC", sans-serif;
+}
+
+.note-content {
+  padding: 1rem;
+}
+
+.note-content h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.note-content p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.note-link {
+  color: var(--link);
+}
+
+.note-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

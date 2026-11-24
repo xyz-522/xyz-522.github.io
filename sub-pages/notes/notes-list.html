@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en="Notes - xyz">笔记 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="../embedded-scroll.js"></script>
+  <script src="../language.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      --page-background: #000;
+      --foreground: #fff;
+      --muted: #bbb;
+      --border: #333;
+      --card-background: #090909;
+      --hover-border: #aaa;
+      --focus-outline: #fff;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page-background: #fff;
+      --foreground: #1f2328;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --card-background: #f6f8fa;
+      --hover-border: #57606a;
+      --focus-outline: #1f2328;
+    }
+
+    html,
+    body {
+      width: 100%;
+      margin: 0;
+      background: var(--page-background);
+      color: var(--foreground);
+      font-family: Inter, "Noto Sans SC", sans-serif;
+    }
+
+    .notes-page {
+      padding: 2rem clamp(1rem, 3vw, 3rem);
+    }
+
+    .notes-page h1 {
+      margin: 0 0 1.5rem;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .notes-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .note-card {
+      display: block;
+      width: 100%;
+      padding: 1.25rem;
+      border: 2px solid var(--border);
+      background: var(--card-background);
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .note-card:hover,
+    .note-card:focus-visible {
+      border-color: var(--hover-border);
+    }
+
+    .note-card:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 3px;
+    }
+
+    .note-card h2 {
+      margin: 0 0 0.6rem;
+      font-size: 1.25rem;
+    }
+
+    .note-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .note-frame {
+      display: none;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      border: 0;
+    }
+
+    :root[data-view="note"] .notes-list {
+      display: none;
+    }
+
+    :root[data-view="note"] .note-frame {
+      display: block;
+    }
+
+    @supports (frame-sizing: content-height) {
+      .note-frame {
+        frame-sizing: content-height;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .note-card {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="notes-page" aria-label="笔记列表" data-en-aria-label="Notes">
+    <h1 data-en="Notes">笔记</h1>
+    <section class="notes-list" aria-label="笔记列表" data-en-aria-label="Notes">
+      <button class="note-card" type="button" data-note-id="test-note-1" data-note-src="test-note-1/index.html">
+        <h2 data-en="Test note 1">测试笔记一</h2>
+        <p data-en="A template note that links to Test note 2.">这是一篇互相链接测试模板笔记，链接到测试笔记二。</p>
+      </button>
+      <button class="note-card" type="button" data-note-id="test-note-2" data-note-src="test-note-2/index.html">
+        <h2 data-en="Test note 2">测试笔记二</h2>
+        <p data-en="A template note that links back to Test note 1.">这是一篇互相链接测试模板笔记，链接回测试笔记一。</p>
+      </button>
+    </section>
+    <iframe class="note-frame" src="about:blank" title="笔记内容" data-en-title="Note content"></iframe>
+  </main>
+  <script>
+    const notesPage = document.querySelector(".notes-page");
+    const notesList = document.querySelector(".notes-list");
+    const noteFrame = document.querySelector(".note-frame");
+    const noteCards = Array.from(notesList.querySelectorAll(".note-card[data-note-id]"));
+    const notesById = new Map(noteCards.map((card) => [
+      card.dataset.noteId,
+      {
+        id: card.dataset.noteId,
+        src: card.dataset.noteSrc,
+        card
+      }
+    ]));
+    const supportsFrameSizing = CSS.supports("frame-sizing: content-height");
+    let resizeScheduled = false;
+
+    function sendNotesPageHeight() {
+      window.parent.postMessage({
+        type: "notes-page:resize",
+        height: notesPage.scrollHeight
+      }, "*");
+    }
+
+    function scheduleNotesPageHeight() {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      window.requestAnimationFrame(() => {
+        resizeScheduled = false;
+        sendNotesPageHeight();
+      });
+    }
+
+    function sendNotesToParent() {
+      const notes = noteCards.map((card) => ({
+        id: card.dataset.noteId,
+        title: card.querySelector("h2").textContent.trim()
+      }));
+      window.parent.postMessage({ type: "notes-page:notes", notes }, "*");
+    }
+
+    function syncNoteFrame() {
+      const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+      const language = document.documentElement.dataset.lang === "en" ? "en" : "zh";
+      noteFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
+      noteFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
+      if (!supportsFrameSizing) {
+        noteFrame.contentWindow.postMessage({ type: "note-page:request-size" }, "*");
+      }
+    }
+
+    function openNote(id) {
+      const note = notesById.get(id);
+      if (!note) return;
+
+      document.documentElement.dataset.view = "note";
+      noteFrame.title = note.card.querySelector("h2").textContent.trim();
+      if (noteFrame.dataset.noteId === id) return;
+      noteFrame.dataset.noteId = id;
+      noteFrame.src = note.src;
+      scheduleNotesPageHeight();
+    }
+
+    function showNotesList() {
+      document.documentElement.dataset.view = "list";
+      noteFrame.dataset.noteId = "";
+      noteFrame.src = "about:blank";
+      scheduleNotesPageHeight();
+    }
+
+    window.addEventListener("message", (event) => {
+      const message = event.data;
+      if (event.source === window.parent) {
+        if (message && message.type === "theme:change" &&
+            (message.theme === "dark" || message.theme === "light")) {
+          document.documentElement.dataset.theme = message.theme;
+          noteFrame.contentWindow.postMessage({ type: "theme:change", theme: message.theme }, "*");
+          return;
+        }
+        if (message && message.type === "language:change" &&
+            (message.language === "zh" || message.language === "en")) {
+          applyPageLanguage(message.language);
+          sendNotesToParent();
+          noteFrame.contentWindow.postMessage({ type: "language:change", language: message.language }, "*");
+          return;
+        }
+        if (message && message.type === "notes-page:navigate" && typeof message.id === "string") {
+          openNote(message.id);
+          return;
+        }
+        if (message && message.type === "notes-page:show-list") {
+          showNotesList();
+          return;
+        }
+        if (message && message.type === "notes-page:request-size") {
+          scheduleNotesPageHeight();
+        }
+        return;
+      }
+
+      if (event.source !== noteFrame.contentWindow || !message) return;
+      if (message.type === "note-page:resize") {
+        if (!supportsFrameSizing && Number.isFinite(message.height) && message.height >= 0) {
+          noteFrame.style.height = `${Math.ceil(message.height)}px`;
+        }
+        scheduleNotesPageHeight();
+        return;
+      }
+      if (message.type !== "note-page:opened" || typeof message.id !== "string" ||
+          !notesById.has(message.id)) return;
+
+      noteFrame.dataset.noteId = message.id;
+      noteFrame.title = notesById.get(message.id).card.querySelector("h2").textContent.trim();
+      window.parent.postMessage({ type: "notes-page:note-opened", id: message.id }, "*");
+      scheduleNotesPageHeight();
+    });
+
+    notesList.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const card = event.target.closest(".note-card[data-note-id]");
+      if (!card || !notesList.contains(card)) return;
+      window.parent.postMessage({ type: "notes-page:note-selected", id: card.dataset.noteId }, "*");
+    });
+
+    noteFrame.addEventListener("load", syncNoteFrame);
+    new ResizeObserver(scheduleNotesPageHeight).observe(notesPage);
+    window.addEventListener("resize", scheduleNotesPageHeight);
+    sendNotesToParent();
+    scheduleNotesPageHeight();
+  </script>
+</body>
+</html>
