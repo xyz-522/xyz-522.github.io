@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en="Links - xyz">链接 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="../embedded-scroll.js"></script>
+  <script src="../language.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      --page-background: #000;
+      --foreground: #fff;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page-background: #fff;
+      --foreground: #1f2328;
+    }
+
+    html,
+    body {
+      width: 100%;
+      margin: 0;
+      background: var(--page-background);
+      color: var(--foreground);
+      font-family: Inter, "Noto Sans SC", sans-serif;
+    }
+
+    .links-sections {
+      padding: 2rem clamp(1rem, 3vw, 3rem);
+    }
+
+    .links-sections h1 {
+      margin: 0 0 1.5rem;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .links-frame {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      border: 0;
+    }
+
+    @supports (frame-sizing: content-height) {
+      .links-frame {
+        frame-sizing: content-height;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="links-sections" aria-label="链接列表" data-en-aria-label="Links">
+    <h1 data-en="Links">链接</h1>
+    <iframe class="links-frame" src="links.html" title="社交平台链接" data-en-title="Social links"></iframe>
+  </main>
+  <script>
+    const linksSections = document.querySelector(".links-sections");
+    const linksFrame = document.querySelector(".links-frame");
+    const supportsFrameSizing = CSS.supports("frame-sizing: content-height");
+    let resizeScheduled = false;
+
+    function sendLinksHeight() {
+      window.parent.postMessage({
+        type: "links-page:resize",
+        height: linksSections.scrollHeight
+      }, "*");
+    }
+
+    function scheduleLinksHeight() {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      window.requestAnimationFrame(() => {
+        resizeScheduled = false;
+        sendLinksHeight();
+      });
+    }
+
+    function sendThemeToLinksFrame() {
+      const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+      linksFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
+    }
+
+    function sendLanguageToLinksFrame() {
+      const language = document.documentElement.dataset.lang === "en" ? "en" : "zh";
+      linksFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
+    }
+
+    function syncLinksFrame() {
+      sendThemeToLinksFrame();
+      sendLanguageToLinksFrame();
+      if (!supportsFrameSizing) {
+        linksFrame.contentWindow.postMessage({ type: "links-frame:request-size" }, "*");
+      }
+    }
+
+    window.addEventListener("message", (event) => {
+      const message = event.data;
+      if (event.source === window.parent) {
+        if (message && message.type === "theme:change" &&
+            (message.theme === "dark" || message.theme === "light")) {
+          document.documentElement.dataset.theme = message.theme;
+          sendThemeToLinksFrame();
+          return;
+        }
+        if (message && message.type === "language:change" &&
+            (message.language === "zh" || message.language === "en")) {
+          applyPageLanguage(message.language);
+          sendLanguageToLinksFrame();
+          return;
+        }
+        if (message && message.type === "links-page:request-size") {
+          scheduleLinksHeight();
+        }
+        return;
+      }
+
+      if (event.source !== linksFrame.contentWindow || supportsFrameSizing) return;
+      if (!message || message.type !== "links-frame:resize") return;
+      if (!Number.isFinite(message.height) || message.height < 0) return;
+
+      linksFrame.style.height = `${Math.ceil(message.height)}px`;
+    });
+
+    linksFrame.addEventListener("load", syncLinksFrame);
+    syncLinksFrame();
+    new ResizeObserver(scheduleLinksHeight).observe(linksSections);
+    window.addEventListener("resize", scheduleLinksHeight);
+    scheduleLinksHeight();
+  </script>
+</body>
+</html>

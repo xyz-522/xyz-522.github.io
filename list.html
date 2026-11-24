@@ -253,7 +253,8 @@
       background: var(--page-background);
     }
 
-    .projects-frame {
+    .projects-frame,
+    .links-frame {
       display: block;
       width: 100%;
       height: auto;
@@ -262,12 +263,17 @@
     }
 
     @supports (frame-sizing: content-height) {
-      .projects-frame {
+      .projects-frame,
+      .links-frame {
         frame-sizing: content-height;
       }
     }
 
     :root[data-section]:not([data-section="projects"]) .projects-frame {
+      display: none;
+    }
+
+    :root[data-section]:not([data-section="links"]) .links-frame {
       display: none;
     }
 
@@ -407,15 +413,18 @@
   </aside>
   <main class="page-content" aria-label="页面内容" data-en-aria-label="Page content">
     <iframe class="projects-frame" src="sub-pages/projects/projects-list.html" title="项目列表" data-en-title="Project list"></iframe>
+    <iframe class="links-frame" src="sub-pages/links/links-list.html" title="链接列表" data-en-title="Links"></iframe>
   </main>
   <script>
     // ===== 元素引用与页面状态 =====
     const listThemeToggle = document.querySelector(".theme-toggle");
     const listLanguageToggle = document.querySelector(".language-toggle");
     const projectsFrame = document.querySelector(".projects-frame");
+    const linksFrame = document.querySelector(".links-frame");
     const projectSubnav = document.querySelector(".project-subnav");
     const projectSubnavItems = document.querySelector(".project-subnav-items");
     const supportsProjectsFrameSizing = CSS.supports("frame-sizing: content-height");
+    const supportsLinksFrameSizing = CSS.supports("frame-sizing: content-height");
     let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
     let pendingProjectScroll = null;
@@ -439,6 +448,14 @@
       }
       if (pendingProjectScroll !== null) {
         sendProjectScrollRequest(pendingProjectScroll);
+      }
+    }
+
+    function syncLinksFrame() {
+      linksFrame.contentWindow.postMessage({ type: "theme:change", theme: currentListTheme }, "*");
+      linksFrame.contentWindow.postMessage({ type: "language:change", language: currentListLanguage }, "*");
+      if (!supportsLinksFrameSizing) {
+        linksFrame.contentWindow.postMessage({ type: "links-page:request-size" }, "*");
       }
     }
 
@@ -504,6 +521,17 @@
       });
     });
 
+    window.addEventListener("message", (event) => {
+      if (event.source !== linksFrame.contentWindow) return;
+
+      const message = event.data;
+      if (!message || message.type !== "links-page:resize") return;
+      if (supportsLinksFrameSizing) return;
+      if (!Number.isFinite(message.height) || message.height < 0) return;
+
+      linksFrame.style.height = `${Math.ceil(message.height)}px`;
+    });
+
     projectSubnav.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest(".project-subnav-button");
@@ -512,7 +540,9 @@
     });
 
     projectsFrame.addEventListener("load", syncProjectsFrame);
+    linksFrame.addEventListener("load", syncLinksFrame);
     syncProjectsFrame();
+    syncLinksFrame();
 
     // ===== 主题和语言状态更新 =====
     function updateListThemeLabel() {
@@ -529,6 +559,7 @@
       listThemeToggle.setAttribute("aria-pressed", String(theme === "light"));
       updateListThemeLabel();
       sendListThemeToProjectsFrame();
+      linksFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
     }
 
     function setListLanguage(language) {
@@ -560,6 +591,7 @@
 
       updateListThemeLabel();
       sendListLanguageToProjectsFrame();
+      linksFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
     }
 
     // ===== 主题和语言控件事件 =====
@@ -578,6 +610,7 @@
     setListTheme(currentListTheme);
     setListLanguage(currentListLanguage);
     syncProjectsFrame();
+    syncLinksFrame();
 
     // ===== 侧栏分节选择 =====
     const sidebarButtons = Array.from(document.querySelectorAll(".sidebar-button[data-section]"));
@@ -598,6 +631,11 @@
         });
         if (button.dataset.section === "projects") {
           requestProjectScroll("header");
+        } else if (button.dataset.section === "links") {
+          window.scrollTo({
+            top: linksFrame.getBoundingClientRect().top + window.scrollY,
+            behavior: "smooth"
+          });
         }
       });
     });
