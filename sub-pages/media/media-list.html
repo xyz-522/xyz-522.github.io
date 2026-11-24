@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en="Media - xyz">媒体 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="../embedded-scroll.js"></script>
+  <script src="../language.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      --page-background: #000;
+      --foreground: #fff;
+      --muted: #bbb;
+      --border: #333;
+      --card-background: #090909;
+      --tag-border: #444;
+      --tag-foreground: #ccc;
+      --focus-outline: #fff;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page-background: #fff;
+      --foreground: #1f2328;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --card-background: #f6f8fa;
+      --tag-border: #d0d7de;
+      --tag-foreground: #57606a;
+      --focus-outline: #1f2328;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      background: var(--page-background);
+      color: var(--foreground);
+      font-family: Inter, "Noto Sans SC", sans-serif;
+    }
+
+    .media-sections {
+      padding: 2rem clamp(1rem, 3vw, 3rem);
+    }
+
+    .media-sections h1 {
+      margin: 0 0 1.5rem;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .media-list {
+      display: grid;
+      gap: 1.25rem;
+      padding: 1rem;
+    }
+
+    .media-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: clamp(6rem, 19vw, 11rem) minmax(0, 1fr);
+      min-width: 0;
+      border: 2px solid var(--border);
+      background: var(--card-background);
+      transition: border-color 0.2s ease;
+    }
+
+    .media-card:hover,
+    .media-card:focus-within {
+      border-color: #aaa;
+    }
+
+    :root[data-theme="light"] .media-card:hover,
+    :root[data-theme="light"] .media-card:focus-within {
+      border-color: #57606a;
+    }
+
+    .media-card-link {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    .media-card-link:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 3px;
+    }
+
+    .media-cover {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 8rem;
+      object-fit: cover;
+    }
+
+    .media-card-content {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 1.25rem;
+    }
+
+    .media-card-content h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .media-tags {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .media-tag {
+      padding: 0.3rem 0.6rem;
+      border: 1px solid var(--tag-border);
+      background: var(--card-background);
+      color: var(--tag-foreground);
+      font: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .media-tag:hover,
+    .media-tag:focus-visible {
+      border-color: var(--foreground);
+      color: var(--foreground);
+    }
+
+    .media-tag:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 2px;
+    }
+
+    .media-description {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .media-open-hint {
+      position: relative;
+      isolation: isolate;
+      width: fit-content;
+      margin-top: auto;
+      padding: 0.25rem 0.4rem;
+      color: var(--foreground);
+      font-size: 0.9rem;
+    }
+
+    .media-open-hint::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-color: lab(70.36% 19.79 74.75);
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.3s ease;
+    }
+
+    .media-card:hover .media-open-hint::before,
+    .media-card:focus-within .media-open-hint::before {
+      transform: scaleX(1);
+    }
+
+    .media-card:hover .media-open-hint,
+    .media-card:focus-within .media-open-hint {
+      color: #fff;
+    }
+
+    .media-card[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 32rem) {
+      .media-card {
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+      }
+
+      .media-card-content {
+        gap: 0.6rem;
+        padding: 0.85rem;
+      }
+
+      .media-card-content h2 {
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .media-card,
+      .media-open-hint::before {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="media-sections" aria-label="媒体列表" data-en-aria-label="Media list">
+    <h1 data-en="Media">媒体</h1>
+    <section class="media-list" aria-label="媒体列表" data-en-aria-label="Media list">
+      <article class="media-card">
+        <a class="media-card-link" href="https://example.com/" target="_blank" rel="noopener noreferrer"
+          aria-label="打开媒体条目占位" data-en-aria-label="Open media item placeholder"></a>
+        <img class="media-cover" src="media-placeholder.svg" alt="媒体封面占位" data-en-alt="Media cover placeholder">
+        <div class="media-card-content">
+          <h2 data-en="Media item placeholder">媒体条目占位</h2>
+          <div class="media-tags" role="group" aria-label="媒体标签" data-en-aria-label="Media tags">
+            <button class="media-tag" type="button" data-media-tag="placeholder" data-en="Placeholder">占位</button>
+            <button class="media-tag" type="button" data-media-tag="example" data-en="Example">示例</button>
+          </div>
+          <p class="media-description" data-en="Replace this placeholder with a real media title, cover, tags, link, and optional notes.">请替换为真实媒体的标题、封面、标签、链接及可选简介或评价。</p>
+          <span class="media-open-hint" data-en="Open ↗">打开 ↗</span>
+        </div>
+      </article>
+    </section>
+  </main>
+  <script>
+    const mediaSections = document.querySelector(".media-sections");
+    const mediaList = document.querySelector(".media-list");
+    const mediaCards = Array.from(mediaList.querySelectorAll(".media-card"));
+    const mediaTagButtons = Array.from(mediaList.querySelectorAll(".media-tag[data-media-tag]"));
+    let resizeScheduled = false;
+
+    function sendMediaListHeight() {
+      window.parent.postMessage({
+        type: "media-page:resize",
+        height: mediaSections.scrollHeight
+      }, "*");
+    }
+
+    function scheduleMediaListHeight() {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      window.requestAnimationFrame(() => {
+        resizeScheduled = false;
+        sendMediaListHeight();
+      });
+    }
+
+    function getMediaTags() {
+      const tags = new Map();
+      mediaCards.forEach((card) => {
+        const cardTags = new Set(
+          Array.from(card.querySelectorAll(".media-tag[data-media-tag]"))
+            .map((button) => button.dataset.mediaTag)
+            .filter(Boolean)
+        );
+        cardTags.forEach((id) => {
+          const button = mediaTagButtons.find((item) => item.dataset.mediaTag === id);
+          if (!button) return;
+          const tag = tags.get(id) || { id, label: button.textContent.trim(), count: 0 };
+          tag.count += 1;
+          tags.set(id, tag);
+        });
+      });
+      return Array.from(tags.values()).sort((first, second) => second.count - first.count);
+    }
+
+    function sendMediaTags() {
+      window.parent.postMessage({ type: "media-page:tags", tags: getMediaTags() }, "*");
+    }
+
+    function filterMedia(tag) {
+      mediaCards.forEach((card) => {
+        const hasTag = Array.from(card.querySelectorAll(".media-tag[data-media-tag]"))
+          .some((button) => button.dataset.mediaTag === tag);
+        card.hidden = typeof tag === "string" && !hasTag;
+      });
+      scheduleMediaListHeight();
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+
+      const message = event.data;
+      if (!message) return;
+      if (message.type === "theme:change" &&
+          (message.theme === "dark" || message.theme === "light")) {
+        document.documentElement.dataset.theme = message.theme;
+        return;
+      }
+      if (message.type === "language:change" &&
+          (message.language === "zh" || message.language === "en")) {
+        applyPageLanguage(message.language);
+        sendMediaTags();
+        return;
+      }
+      if (message.type === "media-page:request-size") {
+        scheduleMediaListHeight();
+        return;
+      }
+      if (message.type === "media-page:filter") {
+        if (message.tag !== null && typeof message.tag !== "string") return;
+        filterMedia(message.tag);
+      }
+    });
+
+    mediaList.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const tagButton = event.target.closest(".media-tag[data-media-tag]");
+      if (!tagButton || !mediaList.contains(tagButton)) return;
+
+      event.preventDefault();
+      window.parent.postMessage({
+        type: "media-page:tag-selected",
+        tag: tagButton.dataset.mediaTag
+      }, "*");
+    });
+
+    new ResizeObserver(scheduleMediaListHeight).observe(mediaSections);
+    window.addEventListener("resize", scheduleMediaListHeight);
+    sendMediaTags();
+    scheduleMediaListHeight();
+  </script>
+</body>
+</html>

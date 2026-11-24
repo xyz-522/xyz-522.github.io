@@ -178,7 +178,8 @@
       outline-offset: 2px;
     }
 
-    .project-subnav {
+    .project-subnav,
+    .media-subnav {
       display: grid;
       grid-template-rows: 0fr;
       overflow: hidden;
@@ -191,7 +192,8 @@
         visibility 0s linear 0.2s;
     }
 
-    :root[data-section="projects"] .project-subnav {
+    :root[data-section="projects"] .project-subnav,
+    :root[data-section="media"] .media-subnav {
       grid-template-rows: 1fr;
       opacity: 1;
       visibility: visible;
@@ -201,14 +203,16 @@
         visibility 0s;
     }
 
-    .project-subnav-items {
+    .project-subnav-items,
+    .media-subnav-items {
       position: relative;
       min-height: 0;
       overflow: hidden;
       padding-left: 0.75rem;
     }
 
-    .project-subnav-items::before {
+    .project-subnav-items::before,
+    .media-subnav-items::before {
       position: absolute;
       top: 0.0rem;
       bottom: 0.0rem;
@@ -219,7 +223,8 @@
       pointer-events: none;
     }
 
-    .project-subnav-button {
+    .project-subnav-button,
+    .media-subnav-button {
       width: 100%;
       border: 0;
       padding: 0.25rem 1rem;
@@ -236,13 +241,17 @@
     }
 
     .project-subnav-button:hover,
-    .project-subnav-button:focus-visible {
+    .project-subnav-button:focus-visible,
+    .media-subnav-button:hover,
+    .media-subnav-button:focus-visible,
+    .media-subnav-button[aria-pressed="true"] {
       background: var(--hover-background);
       color: var(--foreground);
       padding-left: 1.2rem;
     }
 
-    .project-subnav-button:focus-visible {
+    .project-subnav-button:focus-visible,
+    .media-subnav-button:focus-visible {
       outline: 2px solid var(--focus-outline);
       outline-offset: 2px;
     }
@@ -254,7 +263,8 @@
     }
 
     .projects-frame,
-    .links-frame {
+    .links-frame,
+    .media-frame {
       display: block;
       width: 100%;
       height: auto;
@@ -264,7 +274,8 @@
 
     @supports (frame-sizing: content-height) {
       .projects-frame,
-      .links-frame {
+      .links-frame,
+      .media-frame {
         frame-sizing: content-height;
       }
     }
@@ -274,6 +285,10 @@
     }
 
     :root[data-section]:not([data-section="links"]) .links-frame {
+      display: none;
+    }
+
+    :root[data-section]:not([data-section="media"]) .media-frame {
       display: none;
     }
 
@@ -380,7 +395,9 @@
       .theme-icon,
       .language-option,
       .project-subnav,
-      .project-subnav-button {
+      .project-subnav-button,
+      .media-subnav,
+      .media-subnav-button {
         transition: none;
       }
     }
@@ -407,13 +424,17 @@
         <div class="project-subnav-items"></div>
       </div>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="notes" data-en="Notes">笔记</button>
-      <button class="sidebar-button" type="button" aria-pressed="false" data-section="media" data-en="Media">媒体库</button>
+      <button class="sidebar-button" type="button" aria-pressed="false" data-section="media" data-en="Media">媒体</button>
+      <div class="media-subnav" role="group" aria-label="媒体标签" data-en-aria-label="Media tags">
+        <div class="media-subnav-items"></div>
+      </div>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="links" data-en="Links">链接</button>
     </nav>
   </aside>
   <main class="page-content" aria-label="页面内容" data-en-aria-label="Page content">
     <iframe class="projects-frame" src="sub-pages/projects/projects-list.html" title="项目列表" data-en-title="Project list"></iframe>
     <iframe class="links-frame" src="sub-pages/links/links-list.html" title="链接列表" data-en-title="Links"></iframe>
+    <iframe class="media-frame" src="sub-pages/media/media-list.html" title="媒体列表" data-en-title="Media list"></iframe>
   </main>
   <script>
     // ===== 元素引用与页面状态 =====
@@ -421,13 +442,19 @@
     const listLanguageToggle = document.querySelector(".language-toggle");
     const projectsFrame = document.querySelector(".projects-frame");
     const linksFrame = document.querySelector(".links-frame");
+    const mediaFrame = document.querySelector(".media-frame");
     const projectSubnav = document.querySelector(".project-subnav");
     const projectSubnavItems = document.querySelector(".project-subnav-items");
+    const mediaSubnav = document.querySelector(".media-subnav");
+    const mediaSubnavItems = document.querySelector(".media-subnav-items");
+    const sidebarButtons = Array.from(document.querySelectorAll(".sidebar-button[data-section]"));
     const supportsProjectsFrameSizing = CSS.supports("frame-sizing: content-height");
     const supportsLinksFrameSizing = CSS.supports("frame-sizing: content-height");
+    const supportsMediaFrameSizing = CSS.supports("frame-sizing: content-height");
     let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
     let pendingProjectScroll = null;
+    let currentMediaFilter = null;
     const projectSectionIds = new Set();
 
     // ===== 项目子页面同步与高度自适应 =====
@@ -459,6 +486,14 @@
       }
     }
 
+    function syncMediaFrame() {
+      mediaFrame.contentWindow.postMessage({ type: "theme:change", theme: currentListTheme }, "*");
+      mediaFrame.contentWindow.postMessage({ type: "language:change", language: currentListLanguage }, "*");
+      if (!supportsMediaFrameSizing) {
+        mediaFrame.contentWindow.postMessage({ type: "media-page:request-size" }, "*");
+      }
+    }
+
     function renderProjectSubnav(sections) {
       if (!Array.isArray(sections)) return;
 
@@ -478,6 +513,44 @@
         button.dataset.projectSection = id;
         button.textContent = label;
         projectSubnavItems.append(button);
+      });
+    }
+
+    function renderMediaSubnav(tags) {
+      if (!Array.isArray(tags)) return;
+
+      mediaSubnavItems.replaceChildren();
+      const renderedTags = new Set();
+      tags
+        .filter((tag) => tag && typeof tag.id === "string" &&
+          typeof tag.label === "string" && Number.isFinite(tag.count) && tag.count > 0)
+        .sort((first, second) => second.count - first.count)
+        .forEach((tag) => {
+          const id = tag.id.trim();
+          const label = tag.label.trim();
+          if (!id || !label || renderedTags.has(id)) return;
+          renderedTags.add(id);
+
+          const button = document.createElement("button");
+          button.className = "media-subnav-button";
+          button.type = "button";
+          button.dataset.mediaTag = id;
+          button.setAttribute("aria-pressed", String(id === currentMediaFilter));
+          button.textContent = label;
+          mediaSubnavItems.append(button);
+        });
+    }
+
+    function findMediaSubnavButton(tag) {
+      return Array.from(mediaSubnavItems.querySelectorAll(".media-subnav-button"))
+        .find((button) => button.dataset.mediaTag === tag) || null;
+    }
+
+    function requestMediaFilter(tag) {
+      currentMediaFilter = tag;
+      mediaFrame.contentWindow.postMessage({ type: "media-page:filter", tag }, "*");
+      mediaSubnavItems.querySelectorAll(".media-subnav-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.mediaTag === tag));
       });
     }
 
@@ -532,6 +605,34 @@
       linksFrame.style.height = `${Math.ceil(message.height)}px`;
     });
 
+    window.addEventListener("message", (event) => {
+      if (event.source !== mediaFrame.contentWindow) return;
+
+      const message = event.data;
+      if (!message) return;
+      if (message.type === "media-page:resize") {
+        if (supportsMediaFrameSizing) return;
+        if (!Number.isFinite(message.height) || message.height < 0) return;
+        mediaFrame.style.height = `${Math.ceil(message.height)}px`;
+        return;
+      }
+      if (message.type === "media-page:tags") {
+        renderMediaSubnav(message.tags);
+        return;
+      }
+      if (message.type !== "media-page:tag-selected" || typeof message.tag !== "string") return;
+      const tag = message.tag.trim();
+      const selectedTagButton = findMediaSubnavButton(tag);
+      if (!selectedTagButton) return;
+
+      document.documentElement.dataset.section = "media";
+      sidebarButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.section === "media"));
+      });
+      requestMediaFilter(tag);
+      selectedTagButton.focus({ preventScroll: true });
+    });
+
     projectSubnav.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest(".project-subnav-button");
@@ -539,10 +640,19 @@
       requestProjectScroll(button.dataset.projectSection);
     });
 
+    mediaSubnav.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest(".media-subnav-button");
+      if (!button || !mediaSubnav.contains(button)) return;
+      requestMediaFilter(button.dataset.mediaTag);
+    });
+
     projectsFrame.addEventListener("load", syncProjectsFrame);
     linksFrame.addEventListener("load", syncLinksFrame);
+    mediaFrame.addEventListener("load", syncMediaFrame);
     syncProjectsFrame();
     syncLinksFrame();
+    syncMediaFrame();
 
     // ===== 主题和语言状态更新 =====
     function updateListThemeLabel() {
@@ -560,6 +670,7 @@
       updateListThemeLabel();
       sendListThemeToProjectsFrame();
       linksFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
+      mediaFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
     }
 
     function setListLanguage(language) {
@@ -592,6 +703,7 @@
       updateListThemeLabel();
       sendListLanguageToProjectsFrame();
       linksFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
+      mediaFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
     }
 
     // ===== 主题和语言控件事件 =====
@@ -611,9 +723,9 @@
     setListLanguage(currentListLanguage);
     syncProjectsFrame();
     syncLinksFrame();
+    syncMediaFrame();
 
     // ===== 侧栏分节选择 =====
-    const sidebarButtons = Array.from(document.querySelectorAll(".sidebar-button[data-section]"));
     const requestedSection = new URLSearchParams(window.location.search).get("section");
     const selectedSectionButton = sidebarButtons.find((button) => button.dataset.section === requestedSection) ||
       sidebarButtons[0];
@@ -634,6 +746,12 @@
         } else if (button.dataset.section === "links") {
           window.scrollTo({
             top: linksFrame.getBoundingClientRect().top + window.scrollY,
+            behavior: "smooth"
+          });
+        } else if (button.dataset.section === "media") {
+          requestMediaFilter(null);
+          window.scrollTo({
+            top: mediaFrame.getBoundingClientRect().top + window.scrollY,
             behavior: "smooth"
           });
         }
