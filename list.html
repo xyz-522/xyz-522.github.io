@@ -486,12 +486,14 @@
     let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
     let pendingProjectScroll = null;
+    let pendingProjectScrollBehavior = "smooth";
     let currentMediaFilter = null;
     let activeNoteId = null;
     const noteIds = new Set();
     let activeProjectSection = null;
     let projectSectionPositions = [];
     let projectSubnavUpdateScheduled = false;
+    let projectFramesReady = false;
     const projectSectionIds = new Set();
     let pendingProjectSelection = null;
 
@@ -574,7 +576,8 @@
     }
 
     function updateActiveProjectSection() {
-      if (document.documentElement.dataset.section !== "projects" || projectSectionPositions.length === 0) return;
+      if (pendingProjectScroll !== null ||
+          document.documentElement.dataset.section !== "projects" || projectSectionPositions.length === 0) return;
 
       const activeLine = window.scrollY + Math.min(160, Math.max(64, window.innerHeight * 0.2));
       const frameTop = projectsFrame.getBoundingClientRect().top + window.scrollY;
@@ -694,18 +697,32 @@
       projectsFrame.contentWindow.postMessage(message, "*");
     }
 
-    function requestProjectScroll(section) {
+    function applyProjectScrollPosition(section, offset) {
+      const frameTop = projectsFrame.getBoundingClientRect().top + window.scrollY;
+      const behavior = pendingProjectScroll === section ? pendingProjectScrollBehavior : "smooth";
+      pendingProjectScroll = null;
+      window.scrollTo({
+        top: frameTop + offset,
+        behavior
+      });
+      setActiveProjectSection(section === "header" ? null : section);
+      scheduleProjectSubnavUpdate();
+    }
+
+    function requestProjectScroll(section, behavior = "smooth") {
       pendingProjectScroll = section;
+      pendingProjectScrollBehavior = behavior;
       sendProjectScrollRequest(section);
     }
 
     function applyPendingProjectSelection() {
       if (pendingProjectSelection === null || !projectSectionIds.has(pendingProjectSelection)) return;
+      if (!projectFramesReady) return;
 
       const section = pendingProjectSelection;
       pendingProjectSelection = null;
       setSelectedSection("projects");
-      requestProjectScroll(section);
+      requestProjectScroll(section, "auto");
     }
 
     window.addEventListener("message", (event) => {
@@ -717,10 +734,16 @@
         if (supportsProjectsFrameSizing) return;
         if (!Number.isFinite(message.height) || message.height < 0) return;
         projectsFrame.style.height = `${Math.ceil(message.height)}px`;
+        applyPendingProjectSelection();
         return;
       }
       if (message.type === "projects-page:sections") {
         renderProjectSubnav(message.sections);
+        return;
+      }
+      if (message.type === "projects-page:ready") {
+        projectFramesReady = true;
+        applyPendingProjectSelection();
         return;
       }
       if (message.type === "projects-page:section-positions") {
@@ -729,6 +752,7 @@
           .filter((position) => position && typeof position.id === "string" &&
             projectSectionIds.has(position.id) && Number.isFinite(position.offset) && position.offset >= 0)
           .sort((first, second) => first.offset - second.offset);
+        applyPendingProjectSelection();
         scheduleProjectSubnavUpdate();
         return;
       }
@@ -736,14 +760,7 @@
       if (!Number.isFinite(message.offset) || message.offset < 0) return;
       if (message.section !== "header" && !projectSectionIds.has(message.section)) return;
 
-      pendingProjectScroll = null;
-      const frameTop = projectsFrame.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({
-        top: frameTop + message.offset,
-        behavior: "smooth"
-      });
-      setActiveProjectSection(message.section === "header" ? null : message.section);
-      scheduleProjectSubnavUpdate();
+      applyProjectScrollPosition(message.section, message.offset);
     });
 
     window.addEventListener("message", (event) => {
@@ -925,13 +942,10 @@
 
     if (requestedSection === "projects" && requestedProjectSubsection) {
       pendingProjectSelection = requestedProjectSubsection;
-      ["pointerdown", "click", "keydown", "wheel", "touchstart", "focusin", "input", "change"]
+      ["pointerdown", "click", "keydown", "wheel", "touchstart"]
         .forEach((type) => document.addEventListener(type, () => {
           pendingProjectSelection = null;
         }, true));
-      window.addEventListener("blur", () => {
-        pendingProjectSelection = null;
-      });
     }
 
     if (selectedSectionButton) {

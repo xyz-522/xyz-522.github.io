@@ -97,7 +97,27 @@
       }
     ];
     const supportsFrameSizing = CSS.supports("frame-sizing: content-height");
+    const loadedProjectFrames = new WeakSet();
+    let projectFramesReadySent = false;
+    let projectFramesReadyScheduled = false;
     let resizeScheduled = false;
+
+    function notifyProjectFramesReady() {
+      if (projectFramesReadySent || projectFramesReadyScheduled || projectFrames.some(({ frame }) =>
+        !loadedProjectFrames.has(frame) || (!supportsFrameSizing && frame.style.height === ""))) return;
+
+      projectFramesReadyScheduled = true;
+      window.requestAnimationFrame(() => {
+        projectFramesReadyScheduled = false;
+        if (projectFramesReadySent || projectFrames.some(({ frame }) =>
+          !loadedProjectFrames.has(frame) || (!supportsFrameSizing && frame.style.height === ""))) return;
+
+        sendProjectHeight();
+        sendProjectSectionPositionsToParent();
+        projectFramesReadySent = true;
+        window.parent.postMessage({ type: "projects-page:ready" }, "*");
+      });
+    }
 
     function sendProjectHeight() {
       if (typeof window.requestResize === "function") {
@@ -208,11 +228,21 @@
       if (!Number.isFinite(message.height) || message.height < 0) return;
 
       projectFrame.frame.style.height = `${Math.ceil(message.height)}px`;
+      notifyProjectFramesReady();
     });
 
     projectFrames.forEach(({ frame, requestType }) => {
-      frame.addEventListener("load", () => syncProjectFrame(frame, requestType));
+      frame.addEventListener("load", () => {
+        loadedProjectFrames.add(frame);
+        syncProjectFrame(frame, requestType);
+        notifyProjectFramesReady();
+      });
       syncProjectFrame(frame, requestType);
+    });
+
+    window.addEventListener("load", () => {
+      projectFrames.forEach(({ frame }) => loadedProjectFrames.add(frame));
+      notifyProjectFramesReady();
     });
 
     new ResizeObserver(scheduleProjectHeight).observe(projectSections);
