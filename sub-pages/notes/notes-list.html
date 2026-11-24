@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="../theme.js"></script>
   <title data-en="Notes - xyz">笔记 - xyz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -199,7 +200,10 @@
       noteFrame.title = note.card.querySelector("h2").textContent.trim();
       if (noteFrame.dataset.noteId === id) return;
       noteFrame.dataset.noteId = id;
-      noteFrame.src = note.src;
+      const noteUrl = new URL(note.src, window.location.href);
+      noteUrl.searchParams.set("theme", document.documentElement.dataset.theme);
+      noteUrl.searchParams.set("lang", document.documentElement.dataset.lang);
+      noteFrame.src = noteUrl.href;
       scheduleNotesPageHeight();
     }
 

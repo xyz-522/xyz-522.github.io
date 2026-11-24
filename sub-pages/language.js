@@ -1,3 +1,18 @@
+const languageParameters = new URLSearchParams(window.location.search);
+const parentPreferences = window.parent === window
+  ? {}
+  : window.parent.document.documentElement.dataset;
+const initialLanguage = ["zh", "en"].includes(languageParameters.get("lang"))
+  ? languageParameters.get("lang")
+  : ["zh", "en"].includes(document.documentElement.dataset.lang)
+    ? document.documentElement.dataset.lang
+    : ["zh", "en"].includes(parentPreferences.lang)
+      ? parentPreferences.lang
+      : "zh";
+
+document.documentElement.dataset.lang = initialLanguage;
+document.documentElement.lang = initialLanguage === "en" ? "en" : "zh-CN";
+
 function applyPageLanguage(language) {
   document.documentElement.dataset.lang = language;
   document.documentElement.lang = language === "en" ? "en" : "zh-CN";
@@ -33,6 +48,21 @@ function applyPageLanguage(language) {
   });
 }
 
+if (initialLanguage === "en") {
+  document.documentElement.style.visibility = "hidden";
+}
+
+function applyInitialPageLanguage() {
+  applyPageLanguage(document.documentElement.dataset.lang);
+  document.documentElement.style.removeProperty("visibility");
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", applyInitialPageLanguage, { once: true });
+} else {
+  applyInitialPageLanguage();
+}
+
 window.addEventListener("message", (event) => {
   if (event.source !== window.parent) return;
 
@@ -40,5 +70,8 @@ window.addEventListener("message", (event) => {
   if (!message || message.type !== "language:change") return;
   if (message.language !== "zh" && message.language !== "en") return;
 
+  if (document.readyState === "loading") {
+    document.documentElement.style.visibility = "hidden";
+  }
   applyPageLanguage(message.language);
 });
