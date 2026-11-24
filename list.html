@@ -493,6 +493,7 @@
     let projectSectionPositions = [];
     let projectSubnavUpdateScheduled = false;
     const projectSectionIds = new Set();
+    let pendingProjectSelection = null;
 
     // ===== 项目子页面同步与高度自适应 =====
     function sendListThemeToProjectsFrame() {
@@ -562,6 +563,7 @@
         projectSubnavItems.append(button);
       });
       if (!projectSectionIds.has(activeProjectSection)) activeProjectSection = null;
+      applyPendingProjectSelection();
     }
 
     function setActiveProjectSection(section) {
@@ -695,6 +697,15 @@
     function requestProjectScroll(section) {
       pendingProjectScroll = section;
       sendProjectScrollRequest(section);
+    }
+
+    function applyPendingProjectSelection() {
+      if (pendingProjectSelection === null || !projectSectionIds.has(pendingProjectSelection)) return;
+
+      const section = pendingProjectSelection;
+      pendingProjectSelection = null;
+      setSelectedSection("projects");
+      requestProjectScroll(section);
     }
 
     window.addEventListener("message", (event) => {
@@ -907,9 +918,21 @@
     syncNotesFrame();
 
     // ===== 侧栏分节选择 =====
-    const requestedSection = new URLSearchParams(window.location.search).get("section");
+    const requestedSection = listPageParameters.get("section");
+    const requestedProjectSubsection = listPageParameters.get("subsection");
     const selectedSectionButton = sidebarButtons.find((button) => button.dataset.section === requestedSection) ||
       sidebarButtons[0];
+
+    if (requestedSection === "projects" && requestedProjectSubsection) {
+      pendingProjectSelection = requestedProjectSubsection;
+      ["pointerdown", "click", "keydown", "wheel", "touchstart", "focusin", "input", "change"]
+        .forEach((type) => document.addEventListener(type, () => {
+          pendingProjectSelection = null;
+        }, true));
+      window.addEventListener("blur", () => {
+        pendingProjectSelection = null;
+      });
+    }
 
     if (selectedSectionButton) {
       document.documentElement.dataset.section = selectedSectionButton.dataset.section;

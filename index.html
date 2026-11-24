@@ -402,6 +402,13 @@
       font-size: clamp(2rem, 5vw, 3.5rem);
     }
 
+    .projects h1 a,
+    .projects h2 a,
+    .links h1 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
     .projects h1 {
       margin-bottom: 0.75rem;
     }
@@ -460,16 +467,16 @@
       </a>
     </section>
     <section class="projects" id="projects" aria-labelledby="projects-title">
-      <h1 id="projects-title" data-en="Projects">项目</h1>
-      <h2 data-en="Games">游戏</h2>
+      <h1 id="projects-title"><a href="list.html?section=projects" data-en="Projects">项目</a></h1>
+      <h2><a href="list.html?section=projects&amp;subsection=games" data-en="Games">游戏</a></h2>
       <iframe class="games-frame" src="sub-pages/projects/games/games.html" title="游戏项目" data-en-title="Game projects"></iframe>
-      <h2 data-en="Tools">工具</h2>
+      <h2><a href="list.html?section=projects&amp;subsection=tools" data-en="Tools">工具</a></h2>
       <iframe class="tools-frame" src="sub-pages/projects/tools/tools.html" title="工具项目" data-en-title="Tool projects"></iframe>
-      <h2 data-en="Other">其它</h2>
+      <h2><a href="list.html?section=projects&amp;subsection=others" data-en="Other">其它</a></h2>
       <iframe class="other-frame" src="sub-pages/projects/others/others.html" title="其它项目" data-en-title="Other projects"></iframe>
     </section>
     <section class="links" id="links" aria-labelledby="links-title">
-      <h1 id="links-title" data-en="Links">链接</h1>
+      <h1 id="links-title"><a href="list.html?section=links" data-en="Links">链接</a></h1>
       <iframe class="links-frame" src="sub-pages/links/links.html" title="社交平台链接" data-en-title="Social links"></iframe>
     </section>
     <section class="more" id="more" aria-labelledby="more-title">
