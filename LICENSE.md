@@ -13,7 +13,7 @@ This repository contains materials under the following licenses:
 
 MIT License
 
-Copyright (c) 2026 xyz-522
+Copyright (c) 2026 xyz
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
