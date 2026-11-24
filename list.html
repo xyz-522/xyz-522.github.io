@@ -256,6 +256,12 @@
       outline-offset: 2px;
     }
 
+    .project-subnav-button[aria-pressed="true"] {
+      background: var(--hover-background);
+      color: var(--foreground);
+      padding-left: 1.2rem;
+    }
+
     .page-content {
       min-height: 100vh;
       margin-left: var(--sidebar-width);
@@ -455,6 +461,9 @@
     let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
     let pendingProjectScroll = null;
     let currentMediaFilter = null;
+    let activeProjectSection = null;
+    let projectSectionPositions = [];
+    let projectSubnavUpdateScheduled = false;
     const projectSectionIds = new Set();
 
     // ===== 项目子页面同步与高度自适应 =====
@@ -498,6 +507,7 @@
       if (!Array.isArray(sections)) return;
 
       projectSectionIds.clear();
+      projectSectionPositions = [];
       projectSubnavItems.replaceChildren();
 
       sections.forEach((section) => {
@@ -511,8 +521,38 @@
         button.className = "project-subnav-button";
         button.type = "button";
         button.dataset.projectSection = id;
+        button.setAttribute("aria-pressed", String(id === activeProjectSection));
         button.textContent = label;
         projectSubnavItems.append(button);
+      });
+      if (!projectSectionIds.has(activeProjectSection)) activeProjectSection = null;
+    }
+
+    function setActiveProjectSection(section) {
+      activeProjectSection = projectSectionIds.has(section) ? section : null;
+      projectSubnavItems.querySelectorAll(".project-subnav-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.projectSection === activeProjectSection));
+      });
+    }
+
+    function updateActiveProjectSection() {
+      if (document.documentElement.dataset.section !== "projects" || projectSectionPositions.length === 0) return;
+
+      const activeLine = window.scrollY + Math.min(160, Math.max(64, window.innerHeight * 0.2));
+      const frameTop = projectsFrame.getBoundingClientRect().top + window.scrollY;
+      let section = null;
+      projectSectionPositions.forEach((position) => {
+        if (frameTop + position.offset <= activeLine) section = position.id;
+      });
+      setActiveProjectSection(section);
+    }
+
+    function scheduleProjectSubnavUpdate() {
+      if (projectSubnavUpdateScheduled) return;
+      projectSubnavUpdateScheduled = true;
+      window.requestAnimationFrame(() => {
+        projectSubnavUpdateScheduled = false;
+        updateActiveProjectSection();
       });
     }
 
@@ -559,6 +599,7 @@
         ? "projects-page:scroll-to-header"
         : "projects-page:scroll-to-section";
       const message = section === "header" ? { type } : { type, section };
+      setActiveProjectSection(section === "header" ? null : section);
       projectsFrame.contentWindow.postMessage(message, "*");
     }
 
@@ -582,6 +623,15 @@
         renderProjectSubnav(message.sections);
         return;
       }
+      if (message.type === "projects-page:section-positions") {
+        if (!Array.isArray(message.positions)) return;
+        projectSectionPositions = message.positions
+          .filter((position) => position && typeof position.id === "string" &&
+            projectSectionIds.has(position.id) && Number.isFinite(position.offset) && position.offset >= 0)
+          .sort((first, second) => first.offset - second.offset);
+        scheduleProjectSubnavUpdate();
+        return;
+      }
       if (message.type !== "projects-page:scroll-position") return;
       if (!Number.isFinite(message.offset) || message.offset < 0) return;
       if (message.section !== "header" && !projectSectionIds.has(message.section)) return;
@@ -592,6 +642,8 @@
         top: frameTop + message.offset,
         behavior: "smooth"
       });
+      setActiveProjectSection(message.section === "header" ? null : message.section);
+      scheduleProjectSubnavUpdate();
     });
 
     window.addEventListener("message", (event) => {
@@ -650,6 +702,8 @@
     projectsFrame.addEventListener("load", syncProjectsFrame);
     linksFrame.addEventListener("load", syncLinksFrame);
     mediaFrame.addEventListener("load", syncMediaFrame);
+    window.addEventListener("scroll", scheduleProjectSubnavUpdate);
+    window.addEventListener("resize", scheduleProjectSubnavUpdate);
     syncProjectsFrame();
     syncLinksFrame();
     syncMediaFrame();

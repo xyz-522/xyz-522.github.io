@@ -117,6 +117,7 @@
       window.requestAnimationFrame(() => {
         resizeScheduled = false;
         sendProjectHeight();
+        sendProjectSectionPositionsToParent();
       });
     }
 
@@ -127,6 +128,16 @@
           label: heading.textContent.trim()
         }));
       window.parent.postMessage({ type: "projects-page:sections", sections }, "*");
+      sendProjectSectionPositionsToParent();
+    }
+
+    function sendProjectSectionPositionsToParent() {
+      const positions = Array.from(projectSections.querySelectorAll("h2[data-section]"))
+        .map((heading) => ({
+          id: heading.dataset.section,
+          offset: heading.getBoundingClientRect().top
+        }));
+      window.parent.postMessage({ type: "projects-page:section-positions", positions }, "*");
     }
 
     function sendScrollPositionToParent(section, target) {
