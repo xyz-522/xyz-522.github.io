@@ -415,7 +415,8 @@
     .games-frame,
     .tools-frame,
     .other-frame,
-    .links-frame {
+    .links-frame,
+    .more-frame {
       display: block;
       width: 100%;
       height: auto;
@@ -428,7 +429,8 @@
       .games-frame,
       .tools-frame,
       .other-frame,
-      .links-frame {
+      .links-frame,
+      .more-frame {
         frame-sizing: content-height;
       }
     }
@@ -472,6 +474,7 @@
     </section>
     <section class="more" id="more" aria-labelledby="more-title">
       <h1 id="more-title" data-en="More">更多</h1>
+      <iframe class="more-frame" src="sub-pages/more/more.html" title="更多内容" data-en-title="More"></iframe>
     </section>
   </main>
   <script>
@@ -496,6 +499,11 @@
         frame: document.querySelector(".links-frame"),
         requestType: "links-frame:request-size",
         resizeType: "links-frame:resize"
+      },
+      {
+        frame: document.querySelector(".more-frame"),
+        requestType: "more-frame:request-size",
+        resizeType: "more-frame:resize"
       }
     ];
 

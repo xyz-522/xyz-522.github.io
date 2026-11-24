@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-en="More - xyz">更多 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="../embedded-scroll.js"></script>
+  <script src="../language.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      --page-background: #000;
+      --foreground: #fff;
+      --border: #333;
+      --card-background: #090909;
+      --hover-border: #aaa;
+      --focus-outline: #fff;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page-background: #fff;
+      --foreground: #1f2328;
+      --border: #d0d7de;
+      --card-background: #f6f8fa;
+      --hover-border: #57606a;
+      --focus-outline: #1f2328;
+    }
+
+    html,
+    body {
+      width: 100%;
+      margin: 0;
+      background: var(--page-background);
+      color: var(--foreground);
+      font-family: Inter, "Noto Sans SC", sans-serif;
+    }
+
+    .more-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: 1.25rem;
+      padding: 1rem;
+    }
+
+    .more-card {
+      display: flex;
+      min-height: 0rem;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 1.25rem;
+      border: 2px solid var(--border);
+      background: var(--card-background);
+      color: inherit;
+      text-align: left;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 500;
+      transition: border-color 0.2s ease;
+    }
+
+    .more-card:hover,
+    .more-card:focus-visible {
+      border-color: var(--hover-border);
+    }
+
+    .more-card:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .more-card {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="more-list" aria-label="更多内容" data-en-aria-label="More">
+      <a class="more-card" href="../../list.html" target="_top" data-en="Notes">笔记</a>
+      <a class="more-card" href="../../list.html" target="_top" data-en="Media">媒体</a>
+    </section>
+  </main>
+  <script>
+    const moreList = document.querySelector(".more-list");
+    let resizeScheduled = false;
+
+    function sendMoreListHeight() {
+      window.parent.postMessage({
+        type: "more-frame:resize",
+        height: moreList.scrollHeight
+      }, "*");
+    }
+
+    function scheduleMoreListHeight() {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      window.requestAnimationFrame(() => {
+        resizeScheduled = false;
+        sendMoreListHeight();
+      });
+    }
+
+    new ResizeObserver(scheduleMoreListHeight).observe(moreList);
+    window.addEventListener("resize", scheduleMoreListHeight);
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+
+      const message = event.data;
+      if (message && message.type === "theme:change" &&
+          (message.theme === "dark" || message.theme === "light")) {
+        document.documentElement.dataset.theme = message.theme;
+        return;
+      }
+      if (!message || message.type !== "more-frame:request-size") return;
+
+      scheduleMoreListHeight();
+    });
+    sendMoreListHeight();
+  </script>
+</body>
+</html>
