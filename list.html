@@ -435,8 +435,8 @@
       transition: transform 0.25s ease;
     }
 
-    .theme-toggle[data-theme="light"]::before,
-    .language-toggle[data-lang="en"]::before {
+    :root[data-theme="light"] .theme-toggle::before,
+    :root[data-lang="en"] .language-toggle::before {
       transform: translate(1.65rem, -50%);
     }
 
@@ -461,10 +461,10 @@
       font-size: 0.75rem;
     }
 
-    .theme-toggle[data-theme="light"] .theme-icon-light,
-    .theme-toggle[data-theme="dark"] .theme-icon-dark,
-    .language-toggle[data-lang="zh"] .language-option-zh,
-    .language-toggle[data-lang="en"] .language-option-en {
+    :root[data-theme="light"] .theme-toggle .theme-icon-light,
+    :root[data-theme="dark"] .theme-toggle .theme-icon-dark,
+    :root[data-lang="zh"] .language-toggle .language-option-zh,
+    :root[data-lang="en"] .language-toggle .language-option-en {
       color: var(--page-background);
       opacity: 1;
       transform: scale(1);
