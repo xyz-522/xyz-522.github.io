@@ -210,7 +210,10 @@
     function showNotesList() {
       document.documentElement.dataset.view = "list";
       noteFrame.dataset.noteId = "";
-      noteFrame.src = "about:blank";
+      if (noteFrame.contentWindow.location.href !== "about:blank") {
+        noteFrame.src = "about:blank";
+      }
+      window.parent.postMessage({ type: "notes-page:list-shown" }, "*");
       scheduleNotesPageHeight();
     }
 
@@ -255,6 +258,7 @@
       if (message.type !== "note-page:opened" || typeof message.id !== "string" ||
           !notesById.has(message.id)) return;
 
+      document.documentElement.dataset.view = "note";
       noteFrame.dataset.noteId = message.id;
       noteFrame.title = notesById.get(message.id).card.querySelector("h2").textContent.trim();
       window.parent.postMessage({ type: "notes-page:note-opened", id: message.id }, "*");
@@ -268,7 +272,14 @@
       window.parent.postMessage({ type: "notes-page:note-selected", id: card.dataset.noteId }, "*");
     });
 
-    noteFrame.addEventListener("load", syncNoteFrame);
+    noteFrame.addEventListener("load", () => {
+      if (document.documentElement.dataset.view === "note" &&
+          noteFrame.contentWindow.location.href === "about:blank") {
+        showNotesList();
+        return;
+      }
+      syncNoteFrame();
+    });
     new ResizeObserver(scheduleNotesPageHeight).observe(notesPage);
     window.addEventListener("resize", scheduleNotesPageHeight);
     sendNotesToParent();

@@ -907,8 +907,30 @@
       setListSidebarOpen(!isNarrowLayout);
     }
 
-    function navigateToNote(id) {
+    function pushNoteHistoryState(id) {
+      const currentState = window.history.state;
+      if (currentState && typeof currentState === "object" && currentState.listNoteId === id) return;
+
+      const nextState = currentState && typeof currentState === "object" && !Array.isArray(currentState)
+        ? { ...currentState }
+        : {};
+      nextState.listNoteId = id;
+      window.history.pushState(nextState, "", window.location.href);
+    }
+
+    function clearNoteHistoryState() {
+      const currentState = window.history.state;
+      if (!currentState || typeof currentState !== "object" ||
+          !Object.prototype.hasOwnProperty.call(currentState, "listNoteId")) return;
+
+      const nextState = { ...currentState };
+      delete nextState.listNoteId;
+      window.history.replaceState(nextState, "", window.location.href);
+    }
+
+    function navigateToNote(id, shouldPushHistory = true) {
       if (!noteIds.has(id)) return;
+      if (shouldPushHistory) pushNoteHistoryState(id);
       setSelectedSection("notes");
       setActiveNote(id);
       notesFrame.contentWindow.postMessage({ type: "notes-page:navigate", id }, "*");
@@ -916,6 +938,12 @@
         top: notesFrame.getBoundingClientRect().top + window.scrollY,
         behavior: "smooth"
       });
+    }
+
+    function returnToNotesList() {
+      clearNoteHistoryState();
+      setActiveNote(null);
+      notesFrame.contentWindow.postMessage({ type: "notes-page:show-list" }, "*");
     }
 
     function sendProjectScrollRequest(section) {
@@ -1065,6 +1093,11 @@
 
       const message = event.data;
       if (!message) return;
+      if (message.type === "notes-page:list-shown") {
+        clearNoteHistoryState();
+        setActiveNote(null);
+        return;
+      }
       if (message.type === "notes-page:resize") {
         if (supportsNotesFrameSizing) return;
         if (!Number.isFinite(message.height) || message.height < 0) return;
@@ -1080,9 +1113,25 @@
           typeof message.id !== "string" || !noteIds.has(message.id)) return;
 
       setSelectedSection("notes");
-      setActiveNote(message.id);
       if (message.type === "notes-page:note-selected") {
-        notesFrame.contentWindow.postMessage({ type: "notes-page:navigate", id: message.id }, "*");
+        navigateToNote(message.id);
+        return;
+      }
+      setActiveNote(message.id);
+    });
+
+    window.addEventListener("popstate", (event) => {
+      const noteId = event.state && typeof event.state.listNoteId === "string"
+        ? event.state.listNoteId
+        : null;
+      if (noteId && noteIds.has(noteId)) {
+        navigateToNote(noteId, false);
+        return;
+      }
+
+      if (activeNoteId !== null || document.documentElement.dataset.section === "notes") {
+        setSelectedSection("notes");
+        returnToNotesList();
       }
     });
 
@@ -1253,8 +1302,7 @@
         if (button.dataset.section === "projects") {
           requestProjectScroll("header");
         } else if (button.dataset.section === "notes") {
-          setActiveNote(null);
-          notesFrame.contentWindow.postMessage({ type: "notes-page:show-list" }, "*");
+          returnToNotesList();
           window.scrollTo({
             top: notesFrame.getBoundingClientRect().top + window.scrollY,
             behavior: "smooth"
