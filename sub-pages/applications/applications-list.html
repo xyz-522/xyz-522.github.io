@@ -22,7 +22,7 @@
       --muted: #bbb;
       --border: #333;
       --card-background: #090909;
-      --app-hint-background: hsl(200, 31%, 32%);
+      --application-hint-background: hsl(200, 31%, 32%);
       --focus-outline: #fff;
     }
 
@@ -33,7 +33,7 @@
       --muted: #57606a;
       --border: #d0d7de;
       --card-background: #f6f8fa;
-      --app-hint-background: #244875;
+      --application-hint-background: #244875;
       --focus-outline: #1f2328;
     }
 
@@ -47,16 +47,16 @@
       font-family: Inter, "Noto Sans SC", sans-serif;
     }
 
-    .app-sections {
+    .application-sections {
       padding: 2rem clamp(1rem, 3vw, 3rem);
     }
 
-    .app-sections h1 {
+    .application-sections h1 {
       margin: 0 0 1.5rem;
       font-size: clamp(2rem, 5vw, 3.5rem);
     }
 
-    .app-list {
+    .application-list {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
       grid-auto-rows: 1fr;
@@ -64,7 +64,7 @@
       padding: 1rem;
     }
 
-    .app-card {
+    .application-card {
       position: relative;
       display: grid;
       grid-template-columns: clamp(6rem, 19vw, 11rem) minmax(0, 1fr);
@@ -74,29 +74,29 @@
       transition: border-color 0.2s ease;
     }
 
-    .app-card:hover,
-    .app-card:focus-within {
+    .application-card:hover,
+    .application-card:focus-within {
       border-color: #aaa;
     }
 
-    :root[data-theme="light"] .app-card:hover,
-    :root[data-theme="light"] .app-card:focus-within {
+    :root[data-theme="light"] .application-card:hover,
+    :root[data-theme="light"] .application-card:focus-within {
       border-color: #57606a;
     }
 
-    .app-card-link {
+    .application-card-link {
       position: absolute;
       z-index: 1;
       inset: 0;
       border-radius: inherit;
     }
 
-    .app-card-link:focus-visible {
+    .application-card-link:focus-visible {
       outline: 2px solid var(--focus-outline);
       outline-offset: 3px;
     }
 
-    .app-cover {
+    .application-cover {
       display: block;
       align-self: start;
       width: 100%;
@@ -104,11 +104,11 @@
       object-fit: cover;
     }
 
-    :root[data-theme="light"] .app-cover-no-cover {
+    :root[data-theme="light"] .application-cover-no-cover {
       filter: invert(1);
     }
 
-    .app-card-content {
+    .application-card-content {
       display: flex;
       min-width: 0;
       flex-direction: column;
@@ -117,12 +117,12 @@
       padding: 1.25rem;
     }
 
-    .app-card-content h2 {
+    .application-card-content h2 {
       margin: 0;
       font-size: 1.35rem;
     }
 
-    .app-tags {
+    .application-tags {
       position: relative;
       z-index: 2;
       display: flex;
@@ -130,7 +130,7 @@
       gap: 0.5rem;
     }
 
-    .app-tag {
+    .application-tag {
       padding: 0.3rem 0.6rem;
       border: 1px solid var(--border);
       background: var(--card-background);
@@ -144,25 +144,25 @@
         color 0.2s ease;
     }
 
-    .app-tag:hover,
-    .app-tag:focus-visible {
+    .application-tag:hover,
+    .application-tag:focus-visible {
       border-color: #777;
       background: var(--page-background);
       color: var(--foreground);
     }
 
-    .app-tag:focus-visible {
+    .application-tag:focus-visible {
       outline: 2px solid var(--focus-outline);
       outline-offset: 2px;
     }
 
-    .app-description {
+    .application-description {
       margin: 0;
       color: var(--muted);
       line-height: 1.7;
     }
 
-    .app-open-hint {
+    .application-open-hint {
       position: relative;
       isolation: isolate;
       width: fit-content;
@@ -172,109 +172,109 @@
       font-size: 0.9rem;
     }
 
-    .app-open-hint::before {
+    .application-open-hint::before {
       position: absolute;
       z-index: -1;
       inset: 0;
-      background-color: var(--app-hint-background);
+      background-color: var(--application-hint-background);
       content: "";
       transform: scaleX(0);
       transform-origin: left center;
       transition: transform 0.3s ease;
     }
 
-    .app-card:hover .app-open-hint::before,
-    .app-card:focus-within .app-open-hint::before {
+    .application-card:hover .application-open-hint::before,
+    .application-card:focus-within .application-open-hint::before {
       transform: scaleX(1);
     }
 
-    .app-card:hover .app-open-hint,
-    .app-card:focus-within .app-open-hint {
+    .application-card:hover .application-open-hint,
+    .application-card:focus-within .application-open-hint {
       color: #fff;
     }
 
-    .app-card[hidden] {
+    .application-card[hidden] {
       display: none;
     }
 
     @media (max-width: 32rem) {
-      .app-card {
+      .application-card {
         grid-template-columns: 5.5rem minmax(0, 1fr);
       }
 
-      .app-card-content {
+      .application-card-content {
         gap: 0.6rem;
         padding: 0.85rem;
       }
 
-      .app-card-content h2 {
+      .application-card-content h2 {
         font-size: 1.1rem;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .app-card,
-      .app-tag,
-      .app-open-hint::before {
+      .application-card,
+      .application-tag,
+      .application-open-hint::before {
         transition: none;
       }
     }
   </style>
 </head>
 <body>
-  <main class="app-sections" aria-label="应用列表" data-en-aria-label="Applications">
+  <main class="application-sections" aria-label="应用列表" data-en-aria-label="Applications">
     <h1 data-en="Applications">应用</h1>
-    <section class="app-list" aria-label="应用列表" data-en-aria-label="Applications">
-      <article class="app-card">
-        <a class="app-card-link" href="https://example.com/" target="_blank" rel="noopener noreferrer"
-          aria-label="打开应用示例" data-en-aria-label="Open app example"></a>
-        <img class="app-cover app-cover-no-cover" src="../media/media-no-cover.svg" loading="lazy"
-          alt="应用封面占位" data-en-alt="App cover placeholder">
-        <div class="app-card-content">
-          <h2 data-en="App example">应用示例</h2>
-          <div class="app-tags" role="group" aria-label="应用标签" data-en-aria-label="Application tags">
-            <button class="app-tag" type="button" data-app-tag="utility" data-en="Utility">工具</button>
-            <button class="app-tag" type="button" data-app-tag="example" data-en="Example">示例</button>
+    <section class="application-list" aria-label="应用列表" data-en-aria-label="Applications">
+      <article class="application-card">
+        <a class="application-card-link" href="https://example.com/" target="_blank" rel="noopener noreferrer"
+          aria-label="打开应用示例" data-en-aria-label="Open application example"></a>
+        <img class="application-cover application-cover-no-cover" src="../media/media-no-cover.svg" loading="lazy"
+          alt="应用封面占位" data-en-alt="Application cover placeholder">
+        <div class="application-card-content">
+          <h2 data-en="Application example">应用示例</h2>
+          <div class="application-tags" role="group" aria-label="应用标签" data-en-aria-label="Application tags">
+            <button class="application-tag" type="button" data-application-tag="utility" data-en="Utility">工具</button>
+            <button class="application-tag" type="button" data-application-tag="example" data-en="Example">示例</button>
           </div>
-          <p class="app-description" data-en="Replace this example with an app name, cover, link, and description.">请替换为应用名称、封面、链接和简介。</p>
-          <span class="app-open-hint" data-en="Open ↗">打开 ↗</span>
+          <p class="application-description" data-en="Replace this example with an application name, cover, link, and description.">请替换为应用名称、封面、链接和简介。</p>
+          <span class="application-open-hint" data-en="Open ↗">打开 ↗</span>
         </div>
       </article>
     </section>
   </main>
   <script>
-    const appSections = document.querySelector(".app-sections");
-    const appList = document.querySelector(".app-list");
-    const appCards = Array.from(appList.querySelectorAll(".app-card"));
-    const appTagButtons = Array.from(appList.querySelectorAll(".app-tag[data-app-tag]"));
+    const applicationSections = document.querySelector(".application-sections");
+    const applicationList = document.querySelector(".application-list");
+    const applicationCards = Array.from(applicationList.querySelectorAll(".application-card"));
+    const applicationTagButtons = Array.from(applicationList.querySelectorAll(".application-tag[data-application-tag]"));
     let resizeScheduled = false;
 
-    function sendAppsListHeight() {
+    function sendApplicationsListHeight() {
       window.parent.postMessage({
-        type: "apps-page:resize",
-        height: appSections.scrollHeight
+        type: "applications-page:resize",
+        height: applicationSections.scrollHeight
       }, "*");
     }
 
-    function scheduleAppsListHeight() {
+    function scheduleApplicationsListHeight() {
       if (resizeScheduled) return;
       resizeScheduled = true;
       window.requestAnimationFrame(() => {
         resizeScheduled = false;
-        sendAppsListHeight();
+        sendApplicationsListHeight();
       });
     }
 
-    function getAppsTags() {
+    function getApplicationsTags() {
       const tags = new Map();
-      appCards.forEach((card) => {
+      applicationCards.forEach((card) => {
         const cardTags = new Set(
-          Array.from(card.querySelectorAll(".app-tag[data-app-tag]"))
-            .map((button) => button.dataset.appTag)
+          Array.from(card.querySelectorAll(".application-tag[data-application-tag]"))
+            .map((button) => button.dataset.applicationTag)
             .filter(Boolean)
         );
         cardTags.forEach((id) => {
-          const button = appTagButtons.find((item) => item.dataset.appTag === id);
+          const button = applicationTagButtons.find((item) => item.dataset.applicationTag === id);
           if (!button) return;
           const tag = tags.get(id) || { id, label: button.textContent.trim(), count: 0 };
           tag.count += 1;
@@ -284,17 +284,17 @@
       return Array.from(tags.values()).sort((first, second) => second.count - first.count);
     }
 
-    function sendAppsTags() {
-      window.parent.postMessage({ type: "apps-page:tags", tags: getAppsTags() }, "*");
+    function sendApplicationsTags() {
+      window.parent.postMessage({ type: "applications-page:tags", tags: getApplicationsTags() }, "*");
     }
 
-    function filterApps(tag) {
-      appCards.forEach((card) => {
-        const hasTag = Array.from(card.querySelectorAll(".app-tag[data-app-tag]"))
-          .some((button) => button.dataset.appTag === tag);
+    function filterApplications(tag) {
+      applicationCards.forEach((card) => {
+        const hasTag = Array.from(card.querySelectorAll(".application-tag[data-application-tag]"))
+          .some((button) => button.dataset.applicationTag === tag);
         card.hidden = typeof tag === "string" && !hasTag;
       });
-      scheduleAppsListHeight();
+      scheduleApplicationsListHeight();
     }
 
     window.addEventListener("message", (event) => {
@@ -310,35 +310,35 @@
       if (message.type === "language:change" &&
           (message.language === "zh" || message.language === "en")) {
         applyPageLanguage(message.language);
-        sendAppsTags();
+        sendApplicationsTags();
         return;
       }
-      if (message.type === "apps-page:request-size") {
-        scheduleAppsListHeight();
+      if (message.type === "applications-page:request-size") {
+        scheduleApplicationsListHeight();
         return;
       }
-      if (message.type === "apps-page:filter") {
+      if (message.type === "applications-page:filter") {
         if (message.tag !== null && typeof message.tag !== "string") return;
-        filterApps(message.tag);
+        filterApplications(message.tag);
       }
     });
 
-    appList.addEventListener("click", (event) => {
+    applicationList.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
-      const tagButton = event.target.closest(".app-tag[data-app-tag]");
-      if (!tagButton || !appList.contains(tagButton)) return;
+      const tagButton = event.target.closest(".application-tag[data-application-tag]");
+      if (!tagButton || !applicationList.contains(tagButton)) return;
 
       event.preventDefault();
       window.parent.postMessage({
-        type: "apps-page:tag-selected",
-        tag: tagButton.dataset.appTag
+        type: "applications-page:tag-selected",
+        tag: tagButton.dataset.applicationTag
       }, "*");
     });
 
-    new ResizeObserver(scheduleAppsListHeight).observe(appSections);
-    window.addEventListener("resize", scheduleAppsListHeight);
-    sendAppsTags();
-    scheduleAppsListHeight();
+    new ResizeObserver(scheduleApplicationsListHeight).observe(applicationSections);
+    window.addEventListener("resize", scheduleApplicationsListHeight);
+    sendApplicationsTags();
+    scheduleApplicationsListHeight();
   </script>
 </body>
 </html>
