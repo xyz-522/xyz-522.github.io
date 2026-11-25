@@ -21,7 +21,7 @@
       font-family: Inter, "Noto Sans SC", sans-serif;
     }
 
-    .social-links {
+    .links {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
       gap: 1rem;
@@ -88,7 +88,7 @@
   <script src="../embedded-scroll.js"></script>
 </head>
 <body>
-  <section class="social-links" aria-label="链接" data-en-aria-label="Links">
+  <section class="links" aria-label="链接" data-en-aria-label="Links">
     <a class="social-link" href="https://space.bilibili.com/13658779" target="_blank" rel="noopener noreferrer">
       <img class="social-icon" src="brand-bilibili.svg" alt="">
       <span>bilibili</span>
@@ -106,7 +106,7 @@
       <span>Steam</span>
     </a>
     <a class="social-link" href="https://www.fab.com/sellers/xyz_" target="_blank" rel="noopener noreferrer">
-      <img class="social-icon" src="letter-f.svg" alt="">
+      <img class="social-icon" src="circle-letter-f.svg" alt="">
       <span>Fab</span>
     </a>
     <a class="social-link" href="mailto:xyz.dev._@outlook.com">
@@ -115,7 +115,7 @@
     </a>
   </section>
   <script>
-    const socialLinks = document.querySelector(".social-links");
+    const socialLinks = document.querySelector(".links");
     let resizeScheduled = false;
 
     function sendSocialLinksHeight() {
