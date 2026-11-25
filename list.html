@@ -885,6 +885,16 @@
       }
     }
 
+    function syncListSidebarTogglePosition() {
+      if (document.documentElement.dataset.sidebarOpen !== "true") return;
+      const controlPosition = listSidebarToggleSpace.getBoundingClientRect();
+      const previousTransition = listSidebarToggle.style.transition;
+      listSidebarToggle.style.transition = "left 0.3s ease, top 0s, background-color 0.2s ease";
+      listSidebarToggle.style.top = `${controlPosition.top}px`;
+      void listSidebarToggle.offsetWidth;
+      listSidebarToggle.style.transition = previousTransition;
+    }
+
     function syncListSidebarLayout() {
       const isNarrowLayout = listNarrowLayout.matches;
       if (isNarrowLayout === wasNarrowListLayout) {
@@ -1193,6 +1203,8 @@
     listSidebarToggle.addEventListener("click", () => {
       setListSidebarOpen(document.documentElement.dataset.sidebarOpen !== "true");
     });
+
+    listSidebar.addEventListener("scroll", syncListSidebarTogglePosition, { passive: true });
 
     listSidebarBackdrop.addEventListener("click", () => {
       setListSidebarOpen(false);
