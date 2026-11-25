@@ -48,12 +48,60 @@
     }
 
     .application-sections {
+      position: relative;
       padding: 2rem clamp(1rem, 3vw, 3rem);
     }
 
     .application-sections h1 {
       margin: 0 0 1.5rem;
       font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .application-load-all {
+      position: absolute;
+      top: 2rem;
+      right: clamp(1rem, 3vw, 3rem);
+      padding: clamp(0.4rem, 1.5vw, 0.55rem) clamp(0.6rem, 2vw, 0.85rem);
+      border: 1px solid var(--border);
+      background: var(--card-background);
+      color: var(--muted);
+      font: inherit;
+      font-size: clamp(0.75rem, 2.5vw, 1rem);
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .application-load-all.is-confirming {
+      border-color: #ff7676;
+      background-color: #8a1c1c;
+      color: #fff;
+    }
+
+    .application-load-all:hover,
+    .application-load-all:focus-visible {
+      border-color: #777;
+      background: var(--page-background);
+      color: var(--foreground);
+    }
+
+    .application-load-all:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 2px;
+    }
+
+    .application-load-all.is-confirming:hover,
+    .application-load-all.is-confirming:focus-visible {
+      border-color: #ff9a9a;
+      background-color: #a32424;
+      color: #fff;
+    }
+
+    .application-load-all:disabled {
+      cursor: default;
+      opacity: 0.65;
     }
 
     .application-list {
@@ -198,6 +246,17 @@
     }
 
     @media (max-width: 32rem) {
+      .application-sections h1 {
+        margin-bottom: 0.75rem;
+      }
+
+      .application-load-all {
+        position: static;
+        display: block;
+        width: 100%;
+        margin-bottom: 0.75rem;
+      }
+
       .application-card {
         grid-template-columns: 5.5rem minmax(0, 1fr);
       }
@@ -215,7 +274,8 @@
     @media (prefers-reduced-motion: reduce) {
       .application-card,
       .application-tag,
-      .application-open-hint::before {
+      .application-open-hint::before,
+      .application-load-all {
         transition: none;
       }
     }
@@ -224,7 +284,9 @@
 <body>
   <main class="application-sections" aria-label="应用列表" data-en-aria-label="Applications">
     <h1 data-en="Applications">应用</h1>
-    <section class="application-list" aria-label="应用列表" data-en-aria-label="Applications">
+    <button class="application-load-all" type="button" aria-controls="application-list"
+      data-en="Load all images">加载所有图片</button>
+    <section class="application-list" id="application-list" aria-label="应用列表" data-en-aria-label="Applications">
       <article class="application-card">
         <a class="application-card-link" href="https://example.com/" target="_blank" rel="noopener noreferrer"
           aria-label="打开应用示例" data-en-aria-label="Open application example"></a>
@@ -245,9 +307,23 @@
   <script>
     const applicationSections = document.querySelector(".application-sections");
     const applicationList = document.querySelector(".application-list");
+    const applicationLoadAllButton = document.querySelector(".application-load-all");
     const applicationCards = Array.from(applicationList.querySelectorAll(".application-card"));
     const applicationTagButtons = Array.from(applicationList.querySelectorAll(".application-tag[data-application-tag]"));
+    const applicationLoadButtonLabels = {
+      idle: { zh: "加载所有图片", en: "Load All Images" },
+      confirming: { zh: "再次点击加载", en: "Click Again to Load" },
+      loading: { zh: "正在加载…", en: "Loading…" },
+      complete: { zh: "所有图片已加载完成", en: "All images have finished loading" }
+    };
+    let applicationLoadState = "idle";
+    let applicationLoadConfirmationTimeout;
     let resizeScheduled = false;
+
+    function updateApplicationLoadButton() {
+      const language = document.documentElement.dataset.lang === "en" ? "en" : "zh";
+      applicationLoadAllButton.textContent = applicationLoadButtonLabels[applicationLoadState][language];
+    }
 
     function sendApplicationsListHeight() {
       window.parent.postMessage({
@@ -310,6 +386,7 @@
       if (message.type === "language:change" &&
           (message.language === "zh" || message.language === "en")) {
         applyPageLanguage(message.language);
+        updateApplicationLoadButton();
         sendApplicationsTags();
         return;
       }
@@ -333,6 +410,43 @@
         type: "applications-page:tag-selected",
         tag: tagButton.dataset.applicationTag
       }, "*");
+    });
+
+    applicationLoadAllButton.addEventListener("click", () => {
+      if (applicationLoadState === "idle") {
+        applicationLoadState = "confirming";
+        applicationLoadAllButton.classList.add("is-confirming");
+        updateApplicationLoadButton();
+        applicationLoadConfirmationTimeout = window.setTimeout(() => {
+          applicationLoadState = "idle";
+          applicationLoadAllButton.classList.remove("is-confirming");
+          updateApplicationLoadButton();
+        }, 3000);
+        return;
+      }
+
+      if (applicationLoadState !== "confirming") return;
+      window.clearTimeout(applicationLoadConfirmationTimeout);
+      applicationLoadState = "loading";
+      applicationLoadAllButton.classList.remove("is-confirming");
+      applicationLoadAllButton.disabled = true;
+      updateApplicationLoadButton();
+
+      const images = Array.from(applicationList.querySelectorAll("img"));
+      const imageLoads = images.map((image) => {
+        if (image.complete) return Promise.resolve();
+        return new Promise((resolve) => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener("error", resolve, { once: true });
+        });
+      });
+      images.forEach((image) => {
+        image.loading = "eager";
+      });
+      Promise.all(imageLoads).then(() => {
+        applicationLoadState = "complete";
+        updateApplicationLoadButton();
+      });
     });
 
     new ResizeObserver(scheduleApplicationsListHeight).observe(applicationSections);
