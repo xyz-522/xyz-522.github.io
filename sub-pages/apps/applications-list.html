@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="../theme.js"></script>
+  <title data-en="Applications - xyz">应用 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="../embedded-scroll.js"></script>
+  <script src="../language.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      --page-background: #000;
+      --foreground: #fff;
+      --muted: #bbb;
+      --border: #333;
+      --card-background: #090909;
+      --app-hint-background: hsl(218, 49%, 38%);
+      --focus-outline: #fff;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page-background: #fff;
+      --foreground: #1f2328;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --card-background: #f6f8fa;
+      --app-hint-background: #244875;
+      --focus-outline: #1f2328;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      background: var(--page-background);
+      color: var(--foreground);
+      font-family: Inter, "Noto Sans SC", sans-serif;
+    }
+
+    .app-sections {
+      padding: 2rem clamp(1rem, 3vw, 3rem);
+    }
+
+    .app-sections h1 {
+      margin: 0 0 1.5rem;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .app-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+      grid-auto-rows: 1fr;
+      gap: 1.25rem;
+      padding: 1rem;
+    }
+
+    .app-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: clamp(6rem, 19vw, 11rem) minmax(0, 1fr);
+      min-width: 0;
+      border: 2px solid var(--border);
+      background: var(--card-background);
+      transition: border-color 0.2s ease;
+    }
+
+    .app-card:hover,
+    .app-card:focus-within {
+      border-color: #aaa;
+    }
+
+    :root[data-theme="light"] .app-card:hover,
+    :root[data-theme="light"] .app-card:focus-within {
+      border-color: #57606a;
+    }
+
+    .app-card-link {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    .app-card-link:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 3px;
+    }
+
+    .app-cover {
+      display: block;
+      align-self: start;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+    }
+
+    :root[data-theme="light"] .app-cover-no-cover {
+      filter: invert(1);
+    }
+
+    .app-card-content {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 1.25rem;
+    }
+
+    .app-card-content h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .app-tags {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .app-tag {
+      padding: 0.3rem 0.6rem;
+      border: 1px solid var(--border);
+      background: var(--card-background);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .app-tag:hover,
+    .app-tag:focus-visible {
+      border-color: #777;
+      background: var(--page-background);
+      color: var(--foreground);
+    }
+
+    .app-tag:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 2px;
+    }
+
+    .app-description {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .app-open-hint {
+      position: relative;
+      isolation: isolate;
+      width: fit-content;
+      margin-top: auto;
+      padding: 0.25rem 0.4rem;
+      color: var(--foreground);
+      font-size: 0.9rem;
+    }
+
+    .app-open-hint::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-color: var(--app-hint-background);
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.3s ease;
+    }
+
+    .app-card:hover .app-open-hint::before,
+    .app-card:focus-within .app-open-hint::before {
+      transform: scaleX(1);
+    }
+
+    .app-card:hover .app-open-hint,
+    .app-card:focus-within .app-open-hint {
+      color: #fff;
+    }
+
+    .app-card[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 32rem) {
+      .app-card {
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+      }
+
+      .app-card-content {
+        gap: 0.6rem;
+        padding: 0.85rem;
+      }
+
+      .app-card-content h2 {
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .app-card,
+      .app-tag,
+      .app-open-hint::before {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-sections" aria-label="应用列表" data-en-aria-label="Applications">
+    <h1 data-en="Applications">应用</h1>
+    <section class="app-list" aria-label="应用列表" data-en-aria-label="Applications">
+      <article class="app-card">
+        <a class="app-card-link" href="https://example.com/" target="_blank" rel="noopener noreferrer"
+          aria-label="打开应用示例" data-en-aria-label="Open app example"></a>
+        <img class="app-cover app-cover-no-cover" src="../media/media-no-cover.svg" loading="lazy"
+          alt="应用封面占位" data-en-alt="App cover placeholder">
+        <div class="app-card-content">
+          <h2 data-en="App example">应用示例</h2>
+          <div class="app-tags" role="group" aria-label="应用标签" data-en-aria-label="Application tags">
+            <button class="app-tag" type="button" data-app-tag="utility" data-en="Utility">工具</button>
+            <button class="app-tag" type="button" data-app-tag="example" data-en="Example">示例</button>
+          </div>
+          <p class="app-description" data-en="Replace this example with an app name, cover, link, and description.">请替换为应用名称、封面、链接和简介。</p>
+          <span class="app-open-hint" data-en="Open ↗">打开 ↗</span>
+        </div>
+      </article>
+    </section>
+  </main>
+  <script>
+    const appSections = document.querySelector(".app-sections");
+    const appList = document.querySelector(".app-list");
+    const appCards = Array.from(appList.querySelectorAll(".app-card"));
+    const appTagButtons = Array.from(appList.querySelectorAll(".app-tag[data-app-tag]"));
+    let resizeScheduled = false;
+
+    function sendAppsListHeight() {
+      window.parent.postMessage({
+        type: "apps-page:resize",
+        height: appSections.scrollHeight
+      }, "*");
+    }
+
+    function scheduleAppsListHeight() {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      window.requestAnimationFrame(() => {
+        resizeScheduled = false;
+        sendAppsListHeight();
+      });
+    }
+
+    function getAppsTags() {
+      const tags = new Map();
+      appCards.forEach((card) => {
+        const cardTags = new Set(
+          Array.from(card.querySelectorAll(".app-tag[data-app-tag]"))
+            .map((button) => button.dataset.appTag)
+            .filter(Boolean)
+        );
+        cardTags.forEach((id) => {
+          const button = appTagButtons.find((item) => item.dataset.appTag === id);
+          if (!button) return;
+          const tag = tags.get(id) || { id, label: button.textContent.trim(), count: 0 };
+          tag.count += 1;
+          tags.set(id, tag);
+        });
+      });
+      return Array.from(tags.values()).sort((first, second) => second.count - first.count);
+    }
+
+    function sendAppsTags() {
+      window.parent.postMessage({ type: "apps-page:tags", tags: getAppsTags() }, "*");
+    }
+
+    function filterApps(tag) {
+      appCards.forEach((card) => {
+        const hasTag = Array.from(card.querySelectorAll(".app-tag[data-app-tag]"))
+          .some((button) => button.dataset.appTag === tag);
+        card.hidden = typeof tag === "string" && !hasTag;
+      });
+      scheduleAppsListHeight();
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+
+      const message = event.data;
+      if (!message) return;
+      if (message.type === "theme:change" &&
+          (message.theme === "dark" || message.theme === "light")) {
+        document.documentElement.dataset.theme = message.theme;
+        return;
+      }
+      if (message.type === "language:change" &&
+          (message.language === "zh" || message.language === "en")) {
+        applyPageLanguage(message.language);
+        sendAppsTags();
+        return;
+      }
+      if (message.type === "apps-page:request-size") {
+        scheduleAppsListHeight();
+        return;
+      }
+      if (message.type === "apps-page:filter") {
+        if (message.tag !== null && typeof message.tag !== "string") return;
+        filterApps(message.tag);
+      }
+    });
+
+    appList.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const tagButton = event.target.closest(".app-tag[data-app-tag]");
+      if (!tagButton || !appList.contains(tagButton)) return;
+
+      event.preventDefault();
+      window.parent.postMessage({
+        type: "apps-page:tag-selected",
+        tag: tagButton.dataset.appTag
+      }, "*");
+    });
+
+    new ResizeObserver(scheduleAppsListHeight).observe(appSections);
+    window.addEventListener("resize", scheduleAppsListHeight);
+    sendAppsTags();
+    scheduleAppsListHeight();
+  </script>
+</body>
+</html>

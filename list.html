@@ -238,6 +238,7 @@
 
     .project-subnav,
     .media-subnav,
+    .apps-subnav,
     .bookmarks-subnav,
     .notes-subnav {
       display: grid;
@@ -254,6 +255,7 @@
 
     :root[data-section="projects"] .project-subnav,
     :root[data-section="media"] .media-subnav,
+    :root[data-section="apps"] .apps-subnav,
     :root[data-section="bookmarks"] .bookmarks-subnav,
     :root[data-section="notes"] .notes-subnav {
       grid-template-rows: 1fr;
@@ -267,6 +269,7 @@
 
     .project-subnav-items,
     .media-subnav-items,
+    .apps-subnav-items,
     .bookmarks-subnav-items,
     .notes-subnav-items {
       position: relative;
@@ -277,6 +280,7 @@
 
     .project-subnav-items::before,
     .media-subnav-items::before,
+    .apps-subnav-items::before,
     .bookmarks-subnav-items::before,
     .notes-subnav-items::before {
       position: absolute;
@@ -291,6 +295,7 @@
 
     .project-subnav-button,
     .media-subnav-button,
+    .apps-subnav-button,
     .bookmarks-subnav-button,
     .notes-subnav-button {
       width: 100%;
@@ -312,11 +317,14 @@
     .project-subnav-button:focus-visible,
     .media-subnav-button:hover,
     .media-subnav-button:focus-visible,
+    .apps-subnav-button:hover,
+    .apps-subnav-button:focus-visible,
     .bookmarks-subnav-button:hover,
     .bookmarks-subnav-button:focus-visible,
     .notes-subnav-button:hover,
     .notes-subnav-button:focus-visible,
     .media-subnav-button[aria-pressed="true"],
+    .apps-subnav-button[aria-pressed="true"],
     .bookmarks-subnav-button[aria-pressed="true"],
     .notes-subnav-button[aria-pressed="true"] {
       background: var(--hover-background);
@@ -326,6 +334,7 @@
 
     .project-subnav-button:focus-visible,
     .media-subnav-button:focus-visible,
+    .apps-subnav-button:focus-visible,
     .bookmarks-subnav-button:focus-visible,
     .notes-subnav-button:focus-visible {
       outline: 2px solid var(--focus-outline);
@@ -355,6 +364,7 @@
     .projects-frame,
     .links-frame,
     .media-frame,
+    .apps-frame,
     .bookmarks-frame,
     .notes-frame {
       display: block;
@@ -368,6 +378,7 @@
       .projects-frame,
       .links-frame,
       .media-frame,
+      .apps-frame,
       .bookmarks-frame,
       .notes-frame {
         frame-sizing: content-height;
@@ -383,6 +394,10 @@
     }
 
     :root[data-section]:not([data-section="media"]) .media-frame {
+      display: none;
+    }
+
+    :root[data-section]:not([data-section="apps"]) .apps-frame {
       display: none;
     }
 
@@ -526,6 +541,8 @@
       .project-subnav-button,
       .media-subnav,
       .media-subnav-button,
+      .apps-subnav,
+      .apps-subnav-button,
       .bookmarks-subnav,
       .bookmarks-subnav-button,
       .notes-subnav,
@@ -564,6 +581,10 @@
       <div class="media-subnav" role="group" aria-label="媒体标签" data-en-aria-label="Media tags">
         <div class="media-subnav-items"></div>
       </div>
+      <button class="sidebar-button" type="button" aria-pressed="false" data-section="apps" data-en="Applications">应用</button>
+      <div class="apps-subnav" role="group" aria-label="应用标签" data-en-aria-label="Application tags">
+        <div class="apps-subnav-items"></div>
+      </div>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="bookmarks" data-en="Bookmarks">书签</button>
       <div class="bookmarks-subnav" role="group" aria-label="书签标签" data-en-aria-label="Bookmark tags">
         <div class="bookmarks-subnav-items"></div>
@@ -579,6 +600,7 @@
     <iframe class="projects-frame" src="sub-pages/projects/projects-list.html" title="项目列表" data-en-title="Project list"></iframe>
     <iframe class="links-frame" src="sub-pages/links/links-list.html" title="链接列表" data-en-title="Links List"></iframe>
     <iframe class="media-frame" src="sub-pages/media/media-list.html" title="媒体列表" data-en-title="Media list"></iframe>
+    <iframe class="apps-frame" src="sub-pages/apps/applications-list.html" title="应用列表" data-en-title="Applications list"></iframe>
     <iframe class="bookmarks-frame" src="sub-pages/bookmarks/bookmark-list.html" title="书签列表" data-en-title="Bookmarks"></iframe>
     <iframe class="notes-frame" src="sub-pages/notes/notes-list.html" title="笔记列表" data-en-title="Notes list"></iframe>
   </main>
@@ -596,12 +618,15 @@
     const projectsFrame = document.querySelector(".projects-frame");
     const linksFrame = document.querySelector(".links-frame");
     const mediaFrame = document.querySelector(".media-frame");
+    const appsFrame = document.querySelector(".apps-frame");
     const bookmarksFrame = document.querySelector(".bookmarks-frame");
     const notesFrame = document.querySelector(".notes-frame");
     const projectSubnav = document.querySelector(".project-subnav");
     const projectSubnavItems = document.querySelector(".project-subnav-items");
     const mediaSubnav = document.querySelector(".media-subnav");
     const mediaSubnavItems = document.querySelector(".media-subnav-items");
+    const appsSubnav = document.querySelector(".apps-subnav");
+    const appsSubnavItems = document.querySelector(".apps-subnav-items");
     const bookmarksSubnav = document.querySelector(".bookmarks-subnav");
     const bookmarksSubnavItems = document.querySelector(".bookmarks-subnav-items");
     const notesSubnav = document.querySelector(".notes-subnav");
@@ -610,6 +635,7 @@
     const supportsProjectsFrameSizing = CSS.supports("frame-sizing: content-height");
     const supportsLinksFrameSizing = CSS.supports("frame-sizing: content-height");
     const supportsMediaFrameSizing = CSS.supports("frame-sizing: content-height");
+    const supportsAppsFrameSizing = CSS.supports("frame-sizing: content-height");
     const supportsBookmarksFrameSizing = CSS.supports("frame-sizing: content-height");
     const supportsNotesFrameSizing = CSS.supports("frame-sizing: content-height");
     let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
@@ -617,6 +643,7 @@
     let pendingProjectScroll = null;
     let pendingProjectScrollBehavior = "smooth";
     let currentMediaFilter = null;
+    let currentAppsFilter = null;
     let currentBookmarkFilter = null;
     let activeNoteId = null;
     const noteIds = new Set();
@@ -661,6 +688,14 @@
       mediaFrame.contentWindow.postMessage({ type: "language:change", language: currentListLanguage }, "*");
       if (!supportsMediaFrameSizing) {
         mediaFrame.contentWindow.postMessage({ type: "media-page:request-size" }, "*");
+      }
+    }
+
+    function syncAppsFrame() {
+      appsFrame.contentWindow.postMessage({ type: "theme:change", theme: currentListTheme }, "*");
+      appsFrame.contentWindow.postMessage({ type: "language:change", language: currentListLanguage }, "*");
+      if (!supportsAppsFrameSizing) {
+        appsFrame.contentWindow.postMessage({ type: "apps-page:request-size" }, "*");
       }
     }
 
@@ -770,6 +805,44 @@
       mediaFrame.contentWindow.postMessage({ type: "media-page:filter", tag }, "*");
       mediaSubnavItems.querySelectorAll(".media-subnav-button").forEach((button) => {
         button.setAttribute("aria-pressed", String(button.dataset.mediaTag === tag));
+      });
+    }
+
+    function renderAppsSubnav(tags) {
+      if (!Array.isArray(tags)) return;
+
+      appsSubnavItems.replaceChildren();
+      const renderedTags = new Set();
+      tags
+        .filter((tag) => tag && typeof tag.id === "string" &&
+          typeof tag.label === "string" && Number.isFinite(tag.count) && tag.count > 0)
+        .sort((first, second) => second.count - first.count)
+        .forEach((tag) => {
+          const id = tag.id.trim();
+          const label = tag.label.trim();
+          if (!id || !label || renderedTags.has(id)) return;
+          renderedTags.add(id);
+
+          const button = document.createElement("button");
+          button.className = "apps-subnav-button";
+          button.type = "button";
+          button.dataset.appTag = id;
+          button.setAttribute("aria-pressed", String(id === currentAppsFilter));
+          button.textContent = label;
+          appsSubnavItems.append(button);
+        });
+    }
+
+    function findAppsSubnavButton(tag) {
+      return Array.from(appsSubnavItems.querySelectorAll(".apps-subnav-button"))
+        .find((button) => button.dataset.appTag === tag) || null;
+    }
+
+    function requestAppsFilter(tag) {
+      currentAppsFilter = tag;
+      appsFrame.contentWindow.postMessage({ type: "apps-page:filter", tag }, "*");
+      appsSubnavItems.querySelectorAll(".apps-subnav-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.appTag === tag));
       });
     }
 
@@ -1061,6 +1134,34 @@
     });
 
     window.addEventListener("message", (event) => {
+      if (event.source !== appsFrame.contentWindow) return;
+
+      const message = event.data;
+      if (!message) return;
+      if (message.type === "apps-page:resize") {
+        if (supportsAppsFrameSizing) return;
+        if (!Number.isFinite(message.height) || message.height < 0) return;
+        appsFrame.style.height = `${Math.ceil(message.height)}px`;
+        return;
+      }
+      if (message.type === "apps-page:tags") {
+        renderAppsSubnav(message.tags);
+        return;
+      }
+      if (message.type !== "apps-page:tag-selected" || typeof message.tag !== "string") return;
+      const tag = message.tag.trim();
+      const selectedTagButton = findAppsSubnavButton(tag);
+      if (!selectedTagButton) return;
+
+      document.documentElement.dataset.section = "apps";
+      sidebarButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.section === "apps"));
+      });
+      requestAppsFilter(tag);
+      selectedTagButton.focus({ preventScroll: true });
+    });
+
+    window.addEventListener("message", (event) => {
       if (event.source !== bookmarksFrame.contentWindow) return;
 
       const message = event.data;
@@ -1149,6 +1250,13 @@
       requestMediaFilter(button.dataset.mediaTag);
     });
 
+    appsSubnav.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest(".apps-subnav-button");
+      if (!button || !appsSubnav.contains(button)) return;
+      requestAppsFilter(button.dataset.appTag);
+    });
+
     bookmarksSubnav.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest(".bookmarks-subnav-button");
@@ -1166,6 +1274,7 @@
     projectsFrame.addEventListener("load", syncProjectsFrame);
     linksFrame.addEventListener("load", syncLinksFrame);
     mediaFrame.addEventListener("load", syncMediaFrame);
+    appsFrame.addEventListener("load", syncAppsFrame);
     bookmarksFrame.addEventListener("load", syncBookmarksFrame);
     notesFrame.addEventListener("load", syncNotesFrame);
     window.addEventListener("scroll", scheduleProjectSubnavUpdate);
@@ -1176,6 +1285,7 @@
     syncProjectsFrame();
     syncLinksFrame();
     syncMediaFrame();
+    syncAppsFrame();
     syncBookmarksFrame();
     syncNotesFrame();
 
@@ -1196,6 +1306,7 @@
       sendListThemeToProjectsFrame();
       linksFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
       mediaFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
+      appsFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
       bookmarksFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
       notesFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
     }
@@ -1232,6 +1343,7 @@
       sendListLanguageToProjectsFrame();
       linksFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
       mediaFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
+      appsFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
       bookmarksFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
       notesFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
     }
@@ -1274,6 +1386,7 @@
     syncProjectsFrame();
     syncLinksFrame();
     syncMediaFrame();
+    syncAppsFrame();
     syncBookmarksFrame();
     syncNotesFrame();
 
@@ -1316,6 +1429,12 @@
           requestMediaFilter(null);
           window.scrollTo({
             top: mediaFrame.getBoundingClientRect().top + window.scrollY,
+            behavior: "smooth"
+          });
+        } else if (button.dataset.section === "apps") {
+          requestAppsFilter(null);
+          window.scrollTo({
+            top: appsFrame.getBoundingClientRect().top + window.scrollY,
             behavior: "smooth"
           });
         } else if (button.dataset.section === "bookmarks") {
