@@ -56,12 +56,59 @@
     }
 
     .media-sections {
+      position: relative;
       padding: 2rem clamp(1rem, 3vw, 3rem);
     }
 
     .media-sections h1 {
       margin: 0 0 1.5rem;
       font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .media-load-all {
+      position: absolute;
+      top: 2rem;
+      right: clamp(1rem, 3vw, 3rem);
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--tag-border);
+      background: var(--card-background);
+      color: var(--tag-foreground);
+      font: inherit;
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .media-load-all.is-confirming {
+      border-color: #ff7676;
+      background-color: #8a1c1c;
+      color: #fff;
+    }
+
+    .media-load-all:hover,
+    .media-load-all:focus-visible {
+      border-color: var(--tag-hover-border);
+      background-color: var(--tag-hover-background);
+      color: var(--tag-hover-foreground);
+    }
+
+    .media-load-all:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 2px;
+    }
+
+    .media-load-all.is-confirming:hover,
+    .media-load-all.is-confirming:focus-visible {
+      border-color: #ff9a9a;
+      background-color: #a32424;
+      color: #fff;
+    }
+
+    .media-load-all:disabled {
+      cursor: default;
+      opacity: 0.65;
     }
 
     .media-list {
@@ -222,7 +269,8 @@
     @media (prefers-reduced-motion: reduce) {
       .media-card,
       .media-open-hint::before,
-      .media-tag {
+      .media-tag,
+      .media-load-all {
         transition: none;
       }
     }
@@ -231,7 +279,8 @@
 <body>
   <main class="media-sections" aria-label="媒体列表" data-en-aria-label="Media list">
     <h1 data-en="Media">媒体</h1>
-    <section class="media-list" aria-label="媒体列表" data-en-aria-label="Media list">
+    <button class="media-load-all" type="button" aria-controls="media-list" data-en="Load all images">加载所有图片</button>
+    <section class="media-list" id="media-list" aria-label="媒体列表" data-en-aria-label="Media list">
 
       <article class="media-card">
         <!-- <a class="media-card-link" href="https://example.com/" target="_blank" rel="noopener noreferrer"
@@ -269,9 +318,23 @@
   <script>
     const mediaSections = document.querySelector(".media-sections");
     const mediaList = document.querySelector(".media-list");
+    const mediaLoadAllButton = document.querySelector(".media-load-all");
     const mediaCards = Array.from(mediaList.querySelectorAll(".media-card"));
     const mediaTagButtons = Array.from(mediaList.querySelectorAll(".media-tag[data-media-tag]"));
+    const mediaLoadButtonLabels = {
+      idle: { zh: "加载所有图片", en: "Load All Images" },
+      confirming: { zh: "再次点击加载", en: "Click Again to Load" },
+      loading: { zh: "正在加载…", en: "Loading…" },
+      complete: { zh: "所有图片已加载完成", en: "All images have finished loading" }
+    };
+    let mediaLoadState = "idle";
+    let mediaLoadConfirmationTimeout;
     let resizeScheduled = false;
+
+    function updateMediaLoadButton() {
+      const language = document.documentElement.dataset.lang === "en" ? "en" : "zh";
+      mediaLoadAllButton.textContent = mediaLoadButtonLabels[mediaLoadState][language];
+    }
 
     function sendMediaListHeight() {
       window.parent.postMessage({
@@ -334,6 +397,7 @@
       if (message.type === "language:change" &&
           (message.language === "zh" || message.language === "en")) {
         applyPageLanguage(message.language);
+        updateMediaLoadButton();
         sendMediaTags();
         return;
       }
@@ -357,6 +421,43 @@
         type: "media-page:tag-selected",
         tag: tagButton.dataset.mediaTag
       }, "*");
+    });
+
+    mediaLoadAllButton.addEventListener("click", () => {
+      if (mediaLoadState === "idle") {
+        mediaLoadState = "confirming";
+        mediaLoadAllButton.classList.add("is-confirming");
+        updateMediaLoadButton();
+        mediaLoadConfirmationTimeout = window.setTimeout(() => {
+          mediaLoadState = "idle";
+          mediaLoadAllButton.classList.remove("is-confirming");
+          updateMediaLoadButton();
+        }, 3000);
+        return;
+      }
+
+      if (mediaLoadState !== "confirming") return;
+      window.clearTimeout(mediaLoadConfirmationTimeout);
+      mediaLoadState = "loading";
+      mediaLoadAllButton.classList.remove("is-confirming");
+      mediaLoadAllButton.disabled = true;
+      updateMediaLoadButton();
+
+      const images = Array.from(document.querySelectorAll("img"));
+      const imageLoads = images.map((image) => {
+        if (image.complete) return Promise.resolve();
+        return new Promise((resolve) => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener("error", resolve, { once: true });
+        });
+      });
+      images.forEach((image) => {
+        image.loading = "eager";
+      });
+      Promise.all(imageLoads).then(() => {
+        mediaLoadState = "complete";
+        updateMediaLoadButton();
+      });
     });
 
     new ResizeObserver(scheduleMediaListHeight).observe(mediaSections);
