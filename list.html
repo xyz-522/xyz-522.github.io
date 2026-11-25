@@ -238,6 +238,7 @@
 
     .project-subnav,
     .media-subnav,
+    .bookmarks-subnav,
     .notes-subnav {
       display: grid;
       grid-template-rows: 0fr;
@@ -253,6 +254,7 @@
 
     :root[data-section="projects"] .project-subnav,
     :root[data-section="media"] .media-subnav,
+    :root[data-section="bookmarks"] .bookmarks-subnav,
     :root[data-section="notes"] .notes-subnav {
       grid-template-rows: 1fr;
       opacity: 1;
@@ -265,6 +267,7 @@
 
     .project-subnav-items,
     .media-subnav-items,
+    .bookmarks-subnav-items,
     .notes-subnav-items {
       position: relative;
       min-height: 0;
@@ -274,6 +277,7 @@
 
     .project-subnav-items::before,
     .media-subnav-items::before,
+    .bookmarks-subnav-items::before,
     .notes-subnav-items::before {
       position: absolute;
       top: 0.0rem;
@@ -287,6 +291,7 @@
 
     .project-subnav-button,
     .media-subnav-button,
+    .bookmarks-subnav-button,
     .notes-subnav-button {
       width: 100%;
       border: 0;
@@ -307,9 +312,12 @@
     .project-subnav-button:focus-visible,
     .media-subnav-button:hover,
     .media-subnav-button:focus-visible,
+    .bookmarks-subnav-button:hover,
+    .bookmarks-subnav-button:focus-visible,
     .notes-subnav-button:hover,
     .notes-subnav-button:focus-visible,
     .media-subnav-button[aria-pressed="true"],
+    .bookmarks-subnav-button[aria-pressed="true"],
     .notes-subnav-button[aria-pressed="true"] {
       background: var(--hover-background);
       color: var(--foreground);
@@ -318,12 +326,14 @@
 
     .project-subnav-button:focus-visible,
     .media-subnav-button:focus-visible,
+    .bookmarks-subnav-button:focus-visible,
     .notes-subnav-button:focus-visible {
       outline: 2px solid var(--focus-outline);
       outline-offset: 2px;
     }
 
     .project-subnav-button[aria-pressed="true"],
+    .bookmarks-subnav-button[aria-pressed="true"],
     .notes-subnav-button[aria-pressed="true"] {
       background: var(--hover-background);
       color: var(--foreground);
@@ -345,6 +355,7 @@
     .projects-frame,
     .links-frame,
     .media-frame,
+    .bookmarks-frame,
     .notes-frame {
       display: block;
       width: 100%;
@@ -357,6 +368,7 @@
       .projects-frame,
       .links-frame,
       .media-frame,
+      .bookmarks-frame,
       .notes-frame {
         frame-sizing: content-height;
       }
@@ -371,6 +383,10 @@
     }
 
     :root[data-section]:not([data-section="media"]) .media-frame {
+      display: none;
+    }
+
+    :root[data-section]:not([data-section="bookmarks"]) .bookmarks-frame {
       display: none;
     }
 
@@ -510,6 +526,8 @@
       .project-subnav-button,
       .media-subnav,
       .media-subnav-button,
+      .bookmarks-subnav,
+      .bookmarks-subnav-button,
       .notes-subnav,
       .notes-subnav-button {
         transition: none;
@@ -546,6 +564,10 @@
       <div class="media-subnav" role="group" aria-label="媒体标签" data-en-aria-label="Media tags">
         <div class="media-subnav-items"></div>
       </div>
+      <button class="sidebar-button" type="button" aria-pressed="false" data-section="bookmarks" data-en="Bookmarks">书签</button>
+      <div class="bookmarks-subnav" role="group" aria-label="书签标签" data-en-aria-label="Bookmark tags">
+        <div class="bookmarks-subnav-items"></div>
+      </div>
       <button class="sidebar-button" type="button" aria-pressed="false" data-section="links" data-en="Links">链接</button>
     </nav>
   </aside>
@@ -557,6 +579,7 @@
     <iframe class="projects-frame" src="sub-pages/projects/projects-list.html" title="项目列表" data-en-title="Project list"></iframe>
     <iframe class="links-frame" src="sub-pages/links/links-list.html" title="链接列表" data-en-title="Links List"></iframe>
     <iframe class="media-frame" src="sub-pages/media/media-list.html" title="媒体列表" data-en-title="Media list"></iframe>
+    <iframe class="bookmarks-frame" src="sub-pages/bookmarks/bookmark-list.html" title="书签列表" data-en-title="Bookmarks"></iframe>
     <iframe class="notes-frame" src="sub-pages/notes/notes-list.html" title="笔记列表" data-en-title="Notes list"></iframe>
   </main>
   <script>
@@ -573,23 +596,28 @@
     const projectsFrame = document.querySelector(".projects-frame");
     const linksFrame = document.querySelector(".links-frame");
     const mediaFrame = document.querySelector(".media-frame");
+    const bookmarksFrame = document.querySelector(".bookmarks-frame");
     const notesFrame = document.querySelector(".notes-frame");
     const projectSubnav = document.querySelector(".project-subnav");
     const projectSubnavItems = document.querySelector(".project-subnav-items");
     const mediaSubnav = document.querySelector(".media-subnav");
     const mediaSubnavItems = document.querySelector(".media-subnav-items");
+    const bookmarksSubnav = document.querySelector(".bookmarks-subnav");
+    const bookmarksSubnavItems = document.querySelector(".bookmarks-subnav-items");
     const notesSubnav = document.querySelector(".notes-subnav");
     const notesSubnavItems = document.querySelector(".notes-subnav-items");
     const sidebarButtons = Array.from(document.querySelectorAll(".sidebar-button[data-section]"));
     const supportsProjectsFrameSizing = CSS.supports("frame-sizing: content-height");
     const supportsLinksFrameSizing = CSS.supports("frame-sizing: content-height");
     const supportsMediaFrameSizing = CSS.supports("frame-sizing: content-height");
+    const supportsBookmarksFrameSizing = CSS.supports("frame-sizing: content-height");
     const supportsNotesFrameSizing = CSS.supports("frame-sizing: content-height");
     let currentListTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     let currentListLanguage = document.documentElement.dataset.lang === "en" ? "en" : "zh";
     let pendingProjectScroll = null;
     let pendingProjectScrollBehavior = "smooth";
     let currentMediaFilter = null;
+    let currentBookmarkFilter = null;
     let activeNoteId = null;
     const noteIds = new Set();
     let activeProjectSection = null;
@@ -633,6 +661,14 @@
       mediaFrame.contentWindow.postMessage({ type: "language:change", language: currentListLanguage }, "*");
       if (!supportsMediaFrameSizing) {
         mediaFrame.contentWindow.postMessage({ type: "media-page:request-size" }, "*");
+      }
+    }
+
+    function syncBookmarksFrame() {
+      bookmarksFrame.contentWindow.postMessage({ type: "theme:change", theme: currentListTheme }, "*");
+      bookmarksFrame.contentWindow.postMessage({ type: "language:change", language: currentListLanguage }, "*");
+      if (!supportsBookmarksFrameSizing) {
+        bookmarksFrame.contentWindow.postMessage({ type: "bookmarks-page:request-size" }, "*");
       }
     }
 
@@ -734,6 +770,44 @@
       mediaFrame.contentWindow.postMessage({ type: "media-page:filter", tag }, "*");
       mediaSubnavItems.querySelectorAll(".media-subnav-button").forEach((button) => {
         button.setAttribute("aria-pressed", String(button.dataset.mediaTag === tag));
+      });
+    }
+
+    function renderBookmarksSubnav(tags) {
+      if (!Array.isArray(tags)) return;
+
+      bookmarksSubnavItems.replaceChildren();
+      const renderedTags = new Set();
+      tags
+        .filter((tag) => tag && typeof tag.id === "string" &&
+          typeof tag.label === "string" && Number.isFinite(tag.count) && tag.count > 0)
+        .sort((first, second) => second.count - first.count)
+        .forEach((tag) => {
+          const id = tag.id.trim();
+          const label = tag.label.trim();
+          if (!id || !label || renderedTags.has(id)) return;
+          renderedTags.add(id);
+
+          const button = document.createElement("button");
+          button.className = "bookmarks-subnav-button";
+          button.type = "button";
+          button.dataset.bookmarkTag = id;
+          button.setAttribute("aria-pressed", String(id === currentBookmarkFilter));
+          button.textContent = label;
+          bookmarksSubnavItems.append(button);
+        });
+    }
+
+    function findBookmarksSubnavButton(tag) {
+      return Array.from(bookmarksSubnavItems.querySelectorAll(".bookmarks-subnav-button"))
+        .find((button) => button.dataset.bookmarkTag === tag) || null;
+    }
+
+    function requestBookmarkFilter(tag) {
+      currentBookmarkFilter = tag;
+      bookmarksFrame.contentWindow.postMessage({ type: "bookmarks-page:filter", tag }, "*");
+      bookmarksSubnavItems.querySelectorAll(".bookmarks-subnav-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.bookmarkTag === tag));
       });
     }
 
@@ -949,6 +1023,34 @@
     });
 
     window.addEventListener("message", (event) => {
+      if (event.source !== bookmarksFrame.contentWindow) return;
+
+      const message = event.data;
+      if (!message) return;
+      if (message.type === "bookmarks-page:resize") {
+        if (supportsBookmarksFrameSizing) return;
+        if (!Number.isFinite(message.height) || message.height < 0) return;
+        bookmarksFrame.style.height = `${Math.ceil(message.height)}px`;
+        return;
+      }
+      if (message.type === "bookmarks-page:tags") {
+        renderBookmarksSubnav(message.tags);
+        return;
+      }
+      if (message.type !== "bookmarks-page:tag-selected" || typeof message.tag !== "string") return;
+      const tag = message.tag.trim();
+      const selectedTagButton = findBookmarksSubnavButton(tag);
+      if (!selectedTagButton) return;
+
+      document.documentElement.dataset.section = "bookmarks";
+      sidebarButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.section === "bookmarks"));
+      });
+      requestBookmarkFilter(tag);
+      selectedTagButton.focus({ preventScroll: true });
+    });
+
+    window.addEventListener("message", (event) => {
       if (event.source !== notesFrame.contentWindow) return;
 
       const message = event.data;
@@ -988,6 +1090,13 @@
       requestMediaFilter(button.dataset.mediaTag);
     });
 
+    bookmarksSubnav.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest(".bookmarks-subnav-button");
+      if (!button || !bookmarksSubnav.contains(button)) return;
+      requestBookmarkFilter(button.dataset.bookmarkTag);
+    });
+
     notesSubnav.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest(".notes-subnav-button");
@@ -998,6 +1107,7 @@
     projectsFrame.addEventListener("load", syncProjectsFrame);
     linksFrame.addEventListener("load", syncLinksFrame);
     mediaFrame.addEventListener("load", syncMediaFrame);
+    bookmarksFrame.addEventListener("load", syncBookmarksFrame);
     notesFrame.addEventListener("load", syncNotesFrame);
     window.addEventListener("scroll", scheduleProjectSubnavUpdate);
     window.addEventListener("resize", () => {
@@ -1007,6 +1117,7 @@
     syncProjectsFrame();
     syncLinksFrame();
     syncMediaFrame();
+    syncBookmarksFrame();
     syncNotesFrame();
 
     // ===== 主题和语言状态更新 =====
@@ -1026,6 +1137,7 @@
       sendListThemeToProjectsFrame();
       linksFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
       mediaFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
+      bookmarksFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
       notesFrame.contentWindow.postMessage({ type: "theme:change", theme }, "*");
     }
 
@@ -1061,6 +1173,7 @@
       sendListLanguageToProjectsFrame();
       linksFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
       mediaFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
+      bookmarksFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
       notesFrame.contentWindow.postMessage({ type: "language:change", language }, "*");
     }
 
@@ -1100,6 +1213,7 @@
     syncProjectsFrame();
     syncLinksFrame();
     syncMediaFrame();
+    syncBookmarksFrame();
     syncNotesFrame();
 
     // ===== 侧栏分节选择 =====
@@ -1142,6 +1256,12 @@
           requestMediaFilter(null);
           window.scrollTo({
             top: mediaFrame.getBoundingClientRect().top + window.scrollY,
+            behavior: "smooth"
+          });
+        } else if (button.dataset.section === "bookmarks") {
+          requestBookmarkFilter(null);
+          window.scrollTo({
+            top: bookmarksFrame.getBoundingClientRect().top + window.scrollY,
             behavior: "smooth"
           });
         }

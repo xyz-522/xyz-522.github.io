@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="../theme.js"></script>
+  <title data-en="Bookmarks - xyz">书签 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="../embedded-scroll.js"></script>
+  <script src="../language.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      --page-background: #000;
+      --foreground: #fff;
+      --muted: #bbb;
+      --border: #333;
+      --card-background: #090909;
+      --tag-border: #444;
+      --tag-foreground: #ccc;
+      --tag-hover-background: #181818;
+      --tag-hover-border: #666;
+      --tag-hover-foreground: #eee;
+      --focus-outline: #fff;
+      --bookmark-button-background: #8b5e3c;
+      --bookmark-button-hover-background: #a06d45;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page-background: #fff;
+      --foreground: #1f2328;
+      --muted: #57606a;
+      --border: #d0d7de;
+      --card-background: #f6f8fa;
+      --tag-border: #d0d7de;
+      --tag-foreground: #57606a;
+      --tag-hover-background: #edf2f7;
+      --tag-hover-border: #b6c4d2;
+      --tag-hover-foreground: #1f2328;
+      --focus-outline: #1f2328;
+      --bookmark-button-background: #70452a;
+      --bookmark-button-hover-background: #835535;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      background: var(--page-background);
+      color: var(--foreground);
+      font-family: Inter, "Noto Sans SC", sans-serif;
+    }
+
+    .bookmark-sections {
+      padding: 2rem clamp(1rem, 3vw, 3rem);
+    }
+
+    .bookmark-sections h1 {
+      margin: 0 0 1.5rem;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .bookmark-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+      gap: 1.25rem;
+      padding: 1rem;
+    }
+
+    .bookmark-card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 1.25rem;
+      border: 2px solid var(--border);
+      background: var(--card-background);
+      transition: border-color 0.2s ease;
+    }
+
+    .bookmark-card:hover,
+    .bookmark-card:focus-within {
+      border-color: #aaa;
+    }
+
+    :root[data-theme="light"] .bookmark-card:hover,
+    :root[data-theme="light"] .bookmark-card:focus-within {
+      border-color: #57606a;
+    }
+
+    .bookmark-card h2 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .bookmark-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .bookmark-tag {
+      padding: 0.3rem 0.6rem;
+      border: 1px solid var(--tag-border);
+      background: var(--card-background);
+      color: var(--tag-foreground);
+      font: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .bookmark-tag:hover,
+    .bookmark-tag:focus-visible {
+      border-color: var(--tag-hover-border);
+      background-color: var(--tag-hover-background);
+      color: var(--tag-hover-foreground);
+    }
+
+    .bookmark-tag:focus-visible,
+    .bookmark-open-button:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 2px;
+    }
+
+    .bookmark-description {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .bookmark-open-button {
+      display: inline-flex;
+      width: fit-content;
+      margin-top: auto;
+      padding: 0.5rem 0.75rem;
+      background: var(--bookmark-button-background);
+      color: #fff;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .bookmark-open-button:hover {
+      background: var(--bookmark-button-hover-background);
+    }
+
+    .bookmark-card[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 32rem) {
+      .bookmark-card {
+        padding: 0.85rem;
+      }
+
+      .bookmark-card h2 {
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bookmark-card,
+      .bookmark-tag,
+      .bookmark-open-button {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="bookmark-sections" aria-label="书签列表" data-en-aria-label="Bookmarks">
+    <h1 data-en="Bookmarks">书签</h1>
+    <section class="bookmark-list" id="bookmark-list" aria-label="书签列表" data-en-aria-label="Bookmarks">
+      <article class="bookmark-card">
+        <h2 data-en="Bookmark example">书签示例</h2>
+        <div class="bookmark-tags" role="group" aria-label="书签标签" data-en-aria-label="Bookmark tags">
+          <button class="bookmark-tag" type="button" data-bookmark-tag="example" data-en="Example">示例</button>
+          <button class="bookmark-tag" type="button" data-bookmark-tag="website" data-en="Website">网站</button>
+        </div>
+        <p class="bookmark-description" data-en="Replace this example with a website you want to bookmark.">请替换为你想收藏的网站及简介。</p>
+        <a class="bookmark-open-button" href="https://example.com/" target="_blank" rel="noopener noreferrer" data-en="Visit website ↗">访问网站 ↗</a>
+      </article>
+    </section>
+  </main>
+  <script>
+    const bookmarkSections = document.querySelector(".bookmark-sections");
+    const bookmarkList = document.querySelector(".bookmark-list");
+    const bookmarkCards = Array.from(bookmarkList.querySelectorAll(".bookmark-card"));
+    const bookmarkTagButtons = Array.from(bookmarkList.querySelectorAll(".bookmark-tag[data-bookmark-tag]"));
+    let resizeScheduled = false;
+
+    function sendBookmarkListHeight() {
+      window.parent.postMessage({
+        type: "bookmarks-page:resize",
+        height: bookmarkSections.scrollHeight
+      }, "*");
+    }
+
+    function scheduleBookmarkListHeight() {
+      if (resizeScheduled) return;
+      resizeScheduled = true;
+      window.requestAnimationFrame(() => {
+        resizeScheduled = false;
+        sendBookmarkListHeight();
+      });
+    }
+
+    function getBookmarkTags() {
+      const tags = new Map();
+      bookmarkCards.forEach((card) => {
+        const cardTags = new Set(
+          Array.from(card.querySelectorAll(".bookmark-tag[data-bookmark-tag]"))
+            .map((button) => button.dataset.bookmarkTag)
+            .filter(Boolean)
+        );
+        cardTags.forEach((id) => {
+          const button = bookmarkTagButtons.find((item) => item.dataset.bookmarkTag === id);
+          if (!button) return;
+          const tag = tags.get(id) || { id, label: button.textContent.trim(), count: 0 };
+          tag.count += 1;
+          tags.set(id, tag);
+        });
+      });
+      return Array.from(tags.values()).sort((first, second) => second.count - first.count);
+    }
+
+    function sendBookmarkTags() {
+      window.parent.postMessage({ type: "bookmarks-page:tags", tags: getBookmarkTags() }, "*");
+    }
+
+    function filterBookmarks(tag) {
+      bookmarkCards.forEach((card) => {
+        const hasTag = Array.from(card.querySelectorAll(".bookmark-tag[data-bookmark-tag]"))
+          .some((button) => button.dataset.bookmarkTag === tag);
+        card.hidden = typeof tag === "string" && !hasTag;
+      });
+      scheduleBookmarkListHeight();
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;
+
+      const message = event.data;
+      if (!message) return;
+      if (message.type === "theme:change" &&
+          (message.theme === "dark" || message.theme === "light")) {
+        document.documentElement.dataset.theme = message.theme;
+        return;
+      }
+      if (message.type === "language:change" &&
+          (message.language === "zh" || message.language === "en")) {
+        applyPageLanguage(message.language);
+        sendBookmarkTags();
+        return;
+      }
+      if (message.type === "bookmarks-page:request-size") {
+        scheduleBookmarkListHeight();
+        return;
+      }
+      if (message.type === "bookmarks-page:filter") {
+        if (message.tag !== null && typeof message.tag !== "string") return;
+        filterBookmarks(message.tag);
+      }
+    });
+
+    bookmarkList.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const tagButton = event.target.closest(".bookmark-tag[data-bookmark-tag]");
+      if (!tagButton || !bookmarkList.contains(tagButton)) return;
+
+      event.preventDefault();
+      window.parent.postMessage({
+        type: "bookmarks-page:tag-selected",
+        tag: tagButton.dataset.bookmarkTag
+      }, "*");
+    });
+
+    new ResizeObserver(scheduleBookmarkListHeight).observe(bookmarkSections);
+    window.addEventListener("resize", scheduleBookmarkListHeight);
+    sendBookmarkTags();
+    scheduleBookmarkListHeight();
+  </script>
+</body>
+</html>
