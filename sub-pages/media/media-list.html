@@ -66,6 +66,7 @@
 
     .media-list {
       display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
       gap: 1.25rem;
       padding: 1rem;
     }
@@ -231,6 +232,22 @@
   <main class="media-sections" aria-label="媒体列表" data-en-aria-label="Media list">
     <h1 data-en="Media">媒体</h1>
     <section class="media-list" aria-label="媒体列表" data-en-aria-label="Media list">
+
+      <article class="media-card">
+        <!-- <a class="media-card-link" href="https://example.com/" target="_blank" rel="noopener noreferrer"
+          aria-label="打开媒体条目占位" data-en-aria-label="Open media item placeholder"></a> -->
+        <img class="media-cover media-cover-no-cover" src="media-no-cover.svg" loading="lazy" alt="无封面" data-en-alt="No cover">
+        <div class="media-card-content">
+          <h2>1984</h2>
+          <div class="media-tags" role="group" aria-label="媒体标签" data-en-aria-label="Media tags">
+            <button class="media-tag" type="button" data-media-tag="text" data-en="Text">文本</button>
+            <button class="media-tag" type="button" data-media-tag="book" data-en="Book">书籍</button>
+            <button class="media-tag" type="button" data-media-tag="novel" data-en="Novel">小说</button>
+            <button class="media-tag" type="button" data-media-tag="george-orwell" data-en="George Orwell">乔治·奥威尔</button>
+          </div>
+          <!-- <span class="media-open-hint" data-en="Open ↗">打开 ↗</span> -->
+        </div>
+      </article>
 
       <article class="media-card">
         <a class="media-card-link" href="https://example.com/" target="_blank" rel="noopener noreferrer"
