@@ -69,11 +69,12 @@
       position: absolute;
       top: 2rem;
       right: clamp(1rem, 3vw, 3rem);
-      padding: 0.55rem 0.85rem;
+      padding: clamp(0.4rem, 1.5vw, 0.55rem) clamp(0.6rem, 2vw, 0.85rem);
       border: 1px solid var(--tag-border);
       background: var(--card-background);
       color: var(--tag-foreground);
       font: inherit;
+      font-size: clamp(0.75rem, 2.5vw, 1rem);
       cursor: pointer;
       transition:
         background-color 0.2s ease,
@@ -252,6 +253,17 @@
     }
 
     @media (max-width: 32rem) {
+      .media-sections h1 {
+        margin-bottom: 0.75rem;
+      }
+
+      .media-load-all {
+        position: static;
+        display: block;
+        width: 100%;
+        margin-bottom: 0.75rem;
+      }
+
       .media-card {
         grid-template-columns: 5.5rem minmax(0, 1fr);
       }
