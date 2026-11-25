@@ -28,8 +28,7 @@
       --tag-hover-border: #666;
       --tag-hover-foreground: #eee;
       --focus-outline: #fff;
-      --bookmark-button-background: #8b5e3c;
-      --bookmark-button-hover-background: #a06d45;
+      --bookmark-hint-background: #8b5e3c;
     }
 
     :root[data-theme="light"] {
@@ -45,8 +44,7 @@
       --tag-hover-border: #b6c4d2;
       --tag-hover-foreground: #1f2328;
       --focus-outline: #1f2328;
-      --bookmark-button-background: #70452a;
-      --bookmark-button-hover-background: #835535;
+      --bookmark-hint-background: #70452a;
     }
 
     html,
@@ -76,6 +74,7 @@
     }
 
     .bookmark-card {
+      position: relative;
       display: flex;
       min-width: 0;
       flex-direction: column;
@@ -97,12 +96,26 @@
       border-color: #57606a;
     }
 
+    .bookmark-card-link {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    .bookmark-card-link:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 3px;
+    }
+
     .bookmark-card h2 {
       margin: 0;
       font-size: 1.35rem;
     }
 
     .bookmark-tags {
+      position: relative;
+      z-index: 2;
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
@@ -129,8 +142,7 @@
       color: var(--tag-hover-foreground);
     }
 
-    .bookmark-tag:focus-visible,
-    .bookmark-open-button:focus-visible {
+    .bookmark-tag:focus-visible {
       outline: 2px solid var(--focus-outline);
       outline-offset: 2px;
     }
@@ -141,20 +153,35 @@
       line-height: 1.7;
     }
 
-    .bookmark-open-button {
-      display: inline-flex;
+    .bookmark-open-hint {
+      position: relative;
+      isolation: isolate;
       width: fit-content;
       margin-top: auto;
-      padding: 0.5rem 0.75rem;
-      background: var(--bookmark-button-background);
-      color: #fff;
+      padding: 0.25rem 0.4rem;
+      color: var(--foreground);
       font-size: 0.9rem;
-      text-decoration: none;
-      transition: background-color 0.2s ease;
     }
 
-    .bookmark-open-button:hover {
-      background: var(--bookmark-button-hover-background);
+    .bookmark-open-hint::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-color: var(--bookmark-hint-background);
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.3s ease;
+    }
+
+    .bookmark-card:hover:not(:has(.bookmark-tag:hover)) .bookmark-open-hint::before,
+    .bookmark-card:focus-within:not(:has(.bookmark-tag:focus-visible)) .bookmark-open-hint::before {
+      transform: scaleX(1);
+    }
+
+    .bookmark-card:hover:not(:has(.bookmark-tag:hover)) .bookmark-open-hint,
+    .bookmark-card:focus-within:not(:has(.bookmark-tag:focus-visible)) .bookmark-open-hint {
+      color: #fff;
     }
 
     .bookmark-card[hidden] {
@@ -174,7 +201,7 @@
     @media (prefers-reduced-motion: reduce) {
       .bookmark-card,
       .bookmark-tag,
-      .bookmark-open-button {
+      .bookmark-open-hint::before {
         transition: none;
       }
     }
@@ -185,13 +212,15 @@
     <h1 data-en="Bookmarks">书签</h1>
     <section class="bookmark-list" id="bookmark-list" aria-label="书签列表" data-en-aria-label="Bookmarks">
       <article class="bookmark-card">
+        <a class="bookmark-card-link" href="https://example.com/" target="_blank" rel="noopener noreferrer"
+          aria-label="打开书签示例" data-en-aria-label="Open bookmark example"></a>
         <h2 data-en="Bookmark example">书签示例</h2>
         <div class="bookmark-tags" role="group" aria-label="书签标签" data-en-aria-label="Bookmark tags">
           <button class="bookmark-tag" type="button" data-bookmark-tag="example" data-en="Example">示例</button>
           <button class="bookmark-tag" type="button" data-bookmark-tag="website" data-en="Website">网站</button>
         </div>
         <p class="bookmark-description" data-en="Replace this example with a website you want to bookmark.">请替换为你想收藏的网站及简介。</p>
-        <a class="bookmark-open-button" href="https://example.com/" target="_blank" rel="noopener noreferrer" data-en="Visit website ↗">访问网站 ↗</a>
+        <span class="bookmark-open-hint" data-en="Visit website ↗">访问网站 ↗</span>
       </article>
     </section>
   </main>
