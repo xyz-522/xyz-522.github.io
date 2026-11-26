@@ -152,7 +152,7 @@
       object-fit: cover;
     }
 
-    :root[data-theme="light"] .application-cover-no-cover {
+    :root[data-theme="light"] .application-cover-invert-on-light {
       filter: invert(1);
     }
 
@@ -289,9 +289,24 @@
     <section class="application-list" id="application-list" aria-label="应用列表" data-en-aria-label="Applications">
 
       <article class="application-card">
+        <a class="application-card-link" href="https://www.unrealengine.com/" target="_blank" rel="noopener noreferrer"
+          aria-label="打开虚幻引擎网站" data-en-aria-label="Open Unreal Engine site"></a>
+        <img class="application-cover application-cover-invert-on-light" src="https://img.cdn1.vip/i/6b07b08f6a9f3_1795666063.webp" loading="lazy"
+          alt="虚幻引擎图标" data-en-alt="Icon of Unreal Engine">
+        <div class="application-card-content">
+          <h2 data-en="Unreal Engine">虚幻引擎</h2>
+          <div class="application-tags" role="group" aria-label="应用标签" data-en-aria-label="Application tags">
+            <button class="application-tag" type="button" data-application-tag="game-engine" data-en="Game Engine">游戏引擎</button>
+          </div>
+          <p class="application-description" data-en="Epic Games' source-available engine for real-time 3D game and interactive content creation.">Epic Games 开发的源码可用实时 3D 引擎，用于游戏和交互式内容创作。</p>
+          <span class="application-open-hint" data-en="Visit Offical Website ↗">前往官网 ↗</span>
+        </div>
+      </article>
+
+      <article class="application-card">
         <a class="application-card-link" href="https://example.com/" target="_blank" rel="noopener noreferrer"
           aria-label="打开测试应用" data-en-aria-label="Open test application"></a>
-        <img class="application-cover application-cover-no-cover" src="../no-image.svg" loading="lazy"
+        <img class="application-cover application-cover-invert-on-light" src="../no-image.svg" loading="lazy"
           alt="应用封面占位" data-en-alt="Application cover placeholder">
         <div class="application-card-content">
           <h2 data-en="Test application">测试应用</h2>
