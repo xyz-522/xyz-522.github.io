@@ -21,7 +21,8 @@
 
 ## 字体鸣谢
 
-网页通过 Google Fonts 加载 Inter 和 Noto Sans SC 字体，两者均采用 [SIL Open Font License 1.1](https://scripts.sil.org/OFL) 授权。详见 [Inter 字体许可证](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt)和 [Noto Sans SC 字体许可证](https://github.com/google/fonts/blob/main/ofl/notosanssc/OFL.txt)。
+网页通过 Google Fonts 加载 Inter、Noto Sans SC 和 Fira Code 字体。
+这些字体均采用 [SIL Open Font License 1.1](https://scripts.sil.org/OFL) 授权。详见 [Inter 字体许可证](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt)、[Noto Sans SC 字体许可证](https://github.com/google/fonts/blob/main/ofl/notosanssc/OFL.txt)和 [Fira Code 字体许可证](https://github.com/google/fonts/blob/main/ofl/firacode/OFL.txt)。
 
 ## 授权协议
 

@@ -21,7 +21,8 @@ The social and mail icons used on the website are from [Tabler Icons](https://gi
 
 ## Font attribution
 
-The website loads the Inter and Noto Sans SC fonts from Google Fonts. Both fonts are licensed under the [SIL Open Font License 1.1](https://scripts.sil.org/OFL); see the [Inter license](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt) and the [Noto Sans SC license](https://github.com/google/fonts/blob/main/ofl/notosanssc/OFL.txt).
+The website loads Inter, Noto Sans SC, and Fira Code from Google Fonts. 
+These fonts are licensed under the [SIL Open Font License 1.1](https://scripts.sil.org/OFL); see the [Inter license](https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt), [Noto Sans SC license](https://github.com/google/fonts/blob/main/ofl/notosanssc/OFL.txt), and [Fira Code license](https://github.com/google/fonts/blob/main/ofl/firacode/OFL.txt).
 
 ## License
 
