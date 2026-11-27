@@ -20,10 +20,8 @@
       <h1 data-en="Unreal Engine Troubleshooting">虚幻引擎疑难杂症</h1>
 
       <header>
-        <p><time datetime="2026-11-27">2026年11月27日</time> 创建
-          <time datetime="2026-11-27">2026年11月27日</time> 最后修改
-          <a class="note-link" target="_blank" rel="noopener noreferrer license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-          xyz (<a href="mailto:xyz.dev._@outlook.com">xyz.dev._@outlook.com</a>)
+        <p><time datetime="2026-11-27">2026年11月27日</time> 创建 / <time datetime="2026-11-27">2026年11月27日</time> 最后修改
+          <a class="note-link" target="_blank" rel="noopener noreferrer license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> xyz (<a class="note-link" href="mailto:xyz.dev._@outlook.com">xyz.dev._@outlook.com</a>)
         </p>
       </header>
 
@@ -98,7 +96,7 @@
 
       <h2>材质在 First Person Render 中表现与正常渲染中不同</h2>
       <p><code>First Person Scale</code> 似乎使用类似 <code>World Position Offset</code> 的方式实现，沿视锥缩放几何体。
-        文档中只描述了以下行为：</p>
+        官方文档中只描述了以下行为：</p>
       <blockquote>This morphing happens after World Position Offset is applied but before the vertex is projected into clip space</blockquote>
       <p>如果材质中使用了类似 <code>Absolute World Position</code> 的节点，变形会影响 World Position。</p>
       <p><code>World Position</code> 节点默认设置为 <code>Absolute World Position (Including Material Shader Offsets)</code>。
@@ -122,10 +120,11 @@
       </p>
 
       <h2>Procedural Mesh 添加碰撞体 Convex 无效</h2>
-      <p>使用 <code>AddCollisionConvexMesh</code> 添加的碰撞属于 <code>Simple Collision</code>，而 <code>Procedural Mesh</code> 默认使用 <code>Complex Collision</code>。
-        在 <code>Procedural Mesh</code> 上设置 <code>bUseComplexAsSimpleCollision</code> 为 <code>false</code> 即可。</p>
+      <p>使用 <code>AddCollisionConvexMesh</code> 添加的碰撞属于 Simple Collision，而 Procedural Mesh 默认使用 Complex Collision。
+        在 Procedural Mesh 上设置 <code>bUseComplexAsSimpleCollision</code> 为 <code>false</code> 即可。
+      </p>
 
-      <h2>C++ 类的 <code>IsTemplate</code> 函数在蓝图中也返回 <code>True</code></h2>
+      <h2>C++ 类的 <code>IsTemplate</code> 函数在蓝图中也返回 <code>true</code></h2>
       <p>蓝图类（蓝图资产）的 CDO 与其对应的 C++ 类不同。
         蓝图资产被视为一个新的类，所以 <code>IsTemplate()</code> 在蓝图资产中也会返回 <code>true</code>。</p>
 

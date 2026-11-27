@@ -55,8 +55,8 @@ body {
   line-height: 1.18;
   letter-spacing: -0.035em;
   color: var(--heading);
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.2rem;
+  /* border-bottom: 1px solid var(--border); */
 }
 
 .note-content h2 {
@@ -91,13 +91,14 @@ body {
   margin: 0 0 1.5rem;
   padding: 0.75rem 0;
   border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
 }
 
 .note-content header p {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.7;
-  white-space: normal;
+  white-space: pre-line;
   text-align: left;
 }
 
