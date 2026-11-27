@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN" data-note-id="unreal-engine-troubleshooting">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="../../theme.js"></script>
+  <script src="../../language.js"></script>
+  <title data-en="Unreal Engine Troubleshooting - xyz">虚幻引擎疑难杂症 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../note.css">
+  <script src="../../embedded-scroll.js"></script>
+</head>
+<body>
+  <main class="note-content">
+
+    <article>
+
+      <h1 data-en="Unreal Engine Troubleshooting">虚幻引擎疑难杂症</h1>
+
+      <header>
+        <p><time datetime="2026-11-27">2026年11月27日</time> 创建
+          <time datetime="2026-11-27">2026年11月27日</time> 最后修改
+          <a class="note-link" target="_blank" rel="noopener noreferrer license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+          xyz (<a href="mailto:xyz.dev._@outlook.com">xyz.dev._@outlook.com</a>)
+        </p>
+      </header>
+
+
+      <p data-en="">这里记录了一些我在使用 UE 的过程中遇到的问题，仅供参考。</p>
+
+      <h2>即使设置正确，SeamlessTravel 后 PlayerController 依旧会被销毁 / SeamlessTravel 未正确调用</h2>
+      <p>不要使用 GameModeBase，使用 GameMode。
+        <a class="note-link" target="_blank" rel="noopener noreferrer" href="https://forums.unrealengine.com/t/5-2-seamless-travel-destroys-my-player-controller-and-creates-a-new-one/1181649">https://forums.unrealengine.com/t/5-2-seamless-travel-destroys-my-player-controller-and-creates-a-new-one/1181649</a>
+      </p>
+
+      <h2>Spline Mesh 的 Complex Collision 在打包后不起作用，实际仍在使用 Simple Collision</h2>
+      <p>在网格资产上将 <code>Allow CPU Access</code> 设置为 <code>true</code>。
+        <a class="note-link" target="_blank" rel="noopener noreferrer" href="https://forums.unrealengine.com/t/spline-mesh-complex-collision-missing-in-packaged-game/407187/2">https://forums.unrealengine.com/t/spline-mesh-complex-collision-missing-in-packaged-game/407187/2</a>
+      </p>
+
+      <h2>折射不能扭曲背后的物体</h2>
+      <p>将可延展设置中的 Effects 选项开到 High 或以上。</p>
+
+      <h2>Lens Flare 等后期处理特效不显示</h2>
+      <p>确保可延展性设置中 Post Processing 一项开得足够高。</p>
+
+      <h2>大面积的折射渲染不正常</h2>
+      <p>IOR 不适合大面积的折射，尝试使用像素法线偏移。</p>
+
+      <h2>蓝图 <code>RunEQS</code> 节点返回结果为空</h2>
+      <p>不要直接对蓝图节点的返回值操作，而是在返回值上绑定 <code>OnQueryFinished</code> 代理。
+        <a class="note-link" target="_blank" rel="noopener noreferrer" href="https://forums.unrealengine.com/t/run-eqs-query-in-blueprints-returns-no-result/461492">https://forums.unrealengine.com/t/run-eqs-query-in-blueprints-returns-no-result/461492</a>
+      </p>
+
+      <h2>相同关卡的 <code>SoftWordReference</code> 比较结果不相等</h2>
+      <p><b>UE 5.7</b>
+        在 PIE 运行时，引用变量会被重定向到新的 PIE 世界，与原本的路径比较时会不相等。
+        在打包的游戏上不影响。
+      </p>
+
+      <h2>蓝图中对 <code>FKey</code> 使用 <code>==</code> 无法正确处理 <code>None</code></h2>
+      <p>蓝图对 Key 的字面量处理有些问题。
+        使用 <code>MakeKey</code> 节点，可以获取正确的 <code>None</code> Key。
+        <a class="note-link" target="_blank" rel="noopener noreferrer" href="https://forums.unrealengine.com/t/cant-compare-key-with-none/425589 ">https://forums.unrealengine.com/t/cant-compare-key-with-none/425589 </a>
+      </p>
+
+      <h2><code>SetRelativeTransform</code> 之后组件的位置归零，但旋转和缩放正常</h2>
+      <p>如果 <code>SetRelativeTransform</code> 时父组件的 <code>Scale</code> 为 0，<code>Location</code> 会被设置为 0。</p>
+
+      <h2>禁用 <code>TimelineComponent</code> 的 Tick 不能阻止 Timeline 更新</h2>
+      <p><b>UE 5.7</b>
+        <code>TimelineComponent</code> 在重载的 <code>Activate()</code> 函数中直接启用了 Tick（Set 为 <code>true</code>），并在 <code>Play()</code> / <code>PlayFromStart()</code> / <code>Reverse()</code> / <code>ReverseFromEnd()</code> 等函数中调用了 <code>Activate()</code>，所以每次调用 Play 等函数都会启用 Tick。
+        如果发现禁用了 Component 的 Tick 之后依旧更新，先确认上述可能导致 Tick 状态改变的函数有没有在禁用 Tick 之后调用。
+        另外，<code>TimelineComponent</code> 在 <code>Deactivate()</code> 中禁用了 Tick。
+      </p>
+
+      <h2>组件 / 子 Actor 不跟随父对象变换（移动 / 旋转 / 缩放）</h2>
+      <p>确认对象的变换是否设置为 <code>Absolute</code>，可以在编辑器属性的 <b>Transform</b> 选项中找到，或通过 <code>SetAbsolute</code> 函数设置。
+        当组件启用物理模拟，即使之后再关闭物理模拟，组件也不会随父对象变换。
+        <a class="note-link" target="_blank" rel="noopener noreferrer" href="https://forums.unrealengine.com/t/set-actor-location-does-not-work-as-expected-for-child-actor-component/1888530">https://forums.unrealengine.com/t/set-actor-location-does-not-work-as-expected-for-child-actor-component/1888530</a>
+      </p>
+
+      <h2>Enhanced Input <code>MapPlayerKey</code> 返回值不会自动重置</h2>
+      <p><code>MapPlayerKey</code> 函数返回一个名为 <code>FailureReason</code> 的 <code>GameplayTagContainer</code>。
+        C++ 定义中，该返回值按引用传递给函数，并且不会在函数中被清空。因此，尤其是在蓝图事件图表中，除非手动清空，否则该返回值会保存之前所有的 <code>FailureReason</code>。
+        注意：蓝图中不要依赖该返回值是否为空来判断是否有错误。
+      </p>
+
+      <h2>在 C++ 中使用蓝图类时得到 <code>nullptr</code></h2>
+      <p>蓝图类必须被加载才能使用。如果一个蓝图类没有被其它蓝图类引用，引擎启动时就不会加载。
+        这种情况常见于蓝图类只用于指定为 Config 选项的时候，例如 <code>EnhancedInputUserSettings</code> 类。
+      </p>
+
+      <h2>UMG 继承后父类的 <code>Tick</code> 不调用（蓝图）</h2>
+      <p>UMG 在继承后必须重载 <code>Tick</code> 并手动调用 <code>ParentFunction</code>，否则 <code>Tick</code> 不会自动调用。</p>
+
+      <h2>材质在 First Person Render 中表现与正常渲染中不同</h2>
+      <p><code>First Person Scale</code> 似乎使用类似 <code>World Position Offset</code> 的方式实现，沿视锥缩放几何体。
+        文档中只描述了以下行为：</p>
+      <blockquote>This morphing happens after World Position Offset is applied but before the vertex is projected into clip space</blockquote>
+      <p>如果材质中使用了类似 <code>Absolute World Position</code> 的节点，变形会影响 World Position。</p>
+      <p><code>World Position</code> 节点默认设置为 <code>Absolute World Position (Including Material Shader Offsets)</code>。
+        可以尝试将其设置为 <code>Absolute World Position (Excluding Material Shader Offsets)</code>。
+      </p>
+
+      <h2>Child Actor Component 生成的子 Actor 与父 Actor 重叠导致物理模拟抽搐</h2>
+      <p>子 Actor 不会自动处理 <code>PhysicsBody</code> 之间的 Weld，需要手动调用 <code>AttachActorToComponent</code> 或 <code>AttachComponentToComponent</code>，并勾选 <code>bWeldPhysicsBodies</code>，焊接不同 Actor 中的物理体。</p>
+
+      <h2>打包时蓝图结构体报错</h2>
+      <p>打开蓝图，选择 <b>File &gt; Refresh All Nodes</b>，重新编译并保存蓝图。
+        主要目的是刷新引用。引用更新后一般问题会解决。
+      </p>
+
+      <h2>打包后组件消失 / 打包时提示组件不能 Attach</h2>
+      <p>父类将根组件设置为 <code>Static</code>，但子类却显示 <code>Static</code> 不是默认值；此时会出现重置按钮，重置后会变为 <code>Dynamic</code>。
+        于是 <code>Static</code> 子组件尝试附着到 <code>Dynamic</code> 父组件，导致附着失败，最终组件会从打包后的游戏中消失。
+      </p>
+      <p>此行为已被作为 Bug 报告，但四年未被修复，截至 <b>UE 5.7</b> 依旧存在。
+        在编辑器中创建一个 <code>SceneComponent</code> 并替换默认的 <code>DefaultSceneRoot</code> 通常可以解决此问题。
+      </p>
+
+      <h2>Procedural Mesh 添加碰撞体 Convex 无效</h2>
+      <p>使用 <code>AddCollisionConvexMesh</code> 添加的碰撞属于 <code>Simple Collision</code>，而 <code>Procedural Mesh</code> 默认使用 <code>Complex Collision</code>。
+        在 <code>Procedural Mesh</code> 上设置 <code>bUseComplexAsSimpleCollision</code> 为 <code>false</code> 即可。</p>
+
+      <h2>C++ 类的 <code>IsTemplate</code> 函数在蓝图中也返回 <code>True</code></h2>
+      <p>蓝图类（蓝图资产）的 CDO 与其对应的 C++ 类不同。
+        蓝图资产被视为一个新的类，所以 <code>IsTemplate()</code> 在蓝图资产中也会返回 <code>true</code>。</p>
+
+      <h2>文件名称不能超过 260 个字符</h2>
+      <ol>
+        <li>打开<b>编辑器偏好设置（Editor Preferences）</b>。</li>
+        <li>导航至<b>通用（General） &gt; 实验性（Experimental） &gt; 内容浏览器（Content Browser）</b>。</li>
+        <li>勾选“启用对长路径的支持（&gt; 260 字符）（Enable support for long paths (&gt; 260 characters)）”。</li>
+      </ol>
+      <p>此选项需要 Windows 10 及以上系统提供长路径支持。</p>
+
+      <h2>浮力（Buoyancy）相关内容</h2>
+      <p>虚幻引擎有两个浮力相关插件：<code>Water</code> 和 <code>Buoyancy</code>。</p>
+      <ul>
+        <li><code>Water</code> 插件自带一个 <code>BuoyancyComponent</code>，使用 Pontoon 实现浮力。</li>
+        <li><code>Buoyancy</code> 插件提供更加复杂和精准的浮力处理方式。</li>
+      </ul>
+      <p>不要混淆 <code>BuoyancyComponent</code> 和 <code>Buoyancy</code> 插件。</p>
+
+      <h3>Buoyancy 插件</h3>
+      <p>目前尚未完全掌握。</p>
+
+      <h3>BuoyancyComponent</h3>
+      <ol>
+        <li>在小物体上添加过多的 Pontoon 可能会导致物体抽搐。可以尝试使用一个 Pontoon 包裹整个物体。</li>
+        <li>官方文档中要求在网格体上勾选 <code>UseMass</code>，但实际验证中只需要启用物理模拟即可。质量似乎可以自动计算，也可以调整 <code>MassScale</code>。</li>
+        <li><code>BuoyancyComponent</code> 的默认参数通常能正常工作。如果物体飞出水面或无法浮出水面，可以尝试调整物体的 <code>MassScale</code>。</li>
+        <li><code>WaterBody</code> 似乎有深度限制：超过一定深度后不会再施加浮力，物体会被视为离开了水体。目前没有找到修改这个深度的方法。</li>
+        <li>如果物体在开始游戏之前就位于水面下（例如放置在关卡中），浮力可能无法正确处理。可以将水体的 <code>GenerateOverlapEventsDuringLevelStreaming</code> 设置为 <code>true</code>，使物体正确检测水体。</li>
+      </ol>
+
+      <h2>InstancedStaticMeshComponent 导致的物理模拟问题</h2>
+      <p>使用 <code>InstancedStaticMeshComponent</code> 添加多个相互重叠的 Instance，再在 Component 上启用物理模拟时，可能导致组件抽搐。
+        这些 Instance 不能正确 Weld。如果有物理模拟需求，应使用单独的 <code>StaticMeshComponent</code>。
+        <code>StaticMeshComponent</code> 提供 <code>Auto Weld</code> 选项，默认值为 <code>True</code>。
+      </p>
+
+      <h2>Widget Component 在 <code>Space</code> 设置为 <code>World</code> 时渲染模糊</h2>
+      <p>可以使用 <code>ScaleBox</code> 包裹 Widget，然后设置更大的缩放比例，再使用 <code>WidgetComponent</code> 的组件缩放将控件缩放回正常大小。
+        例如，将 <code>ScaleBox</code> 的缩放设置为 <code>5</code>，再将 <code>WidgetComponent</code> 的组件缩放设置为 <code>0.2</code>，相当于提升了渲染分辨率。
+        来源：<a class="note-link" target="_blank" rel="noopener noreferrer" href="https://blog.csdn.net/qq_41662051/article/details/149669539">https://blog.csdn.net/qq_41662051/article/details/149669539</a></p>
+
+      <h2>Widget Component 设置 Draw at Desired Size 后，Widget 渲染为方形而不是 Desired Size</h2>
+      <p>这是一个已知的引擎限制（Issue Tracker 中记录为 <a class="note-link" target="_blank" rel="noopener noreferrer" href="https://unreal-engine-issues.herokuapp.com/issue/UE-149653">UE-149653</a>）。
+        启用 <code>Draw at Desired Size</code> 时，如果 Widget 的期望尺寸小于 <code>100x100</code>，渲染目标会被强制限制为 <code>100x100</code> 的正方形。</p>
+        <p><b>在 UE 5.7 中测试：</b>
+        如果需要尺寸小于 <code>100</code> 的 Widget，可以先将 Widget 尺寸设置为大于 <code>100</code>，再使用 <code>ScaleBox</code> 缩放回所需大小，即可正常渲染。
+      </p>
+    </article>
+  </main>
+  <script src="../note.js"></script>
+</body>
+</html>

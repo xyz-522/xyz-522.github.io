@@ -39,6 +39,7 @@ body {
 .note-content p {
   color: var(--muted);
   line-height: 1.8;
+  white-space: pre-line;
 }
 
 .note-link {
