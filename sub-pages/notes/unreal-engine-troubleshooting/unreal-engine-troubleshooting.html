@@ -26,7 +26,7 @@
       </header>
 
 
-      <p data-en="">这里记录了一些我在使用 UE 的过程中遇到的问题，仅供参考。</p>
+      <p>这里记录了一些我在使用 UE 的过程中遇到的问题，仅供参考。</p>
 
       <h2>即使设置正确，SeamlessTravel 后 PlayerController 依旧会被销毁 / SeamlessTravel 未正确调用</h2>
       <p>不要使用 GameModeBase，使用 GameMode。
@@ -65,7 +65,9 @@
       </p>
 
       <h2><code>SetRelativeTransform</code> 之后组件的位置归零，但旋转和缩放正常</h2>
-      <p>如果 <code>SetRelativeTransform</code> 时父组件的 <code>Scale</code> 为 0，<code>Location</code> 会被设置为 0。</p>
+      <p>如果 <code>SetRelativeTransform</code> 时父组件的 <code>Scale</code> 为 0，<code>Location</code> 会被设置为 0。
+        也许与引擎计算变换的顺序有关。
+      </p>
 
       <h2>禁用 <code>TimelineComponent</code> 的 Tick 不能阻止 Timeline 更新</h2>
       <p><b>UE 5.7</b>
@@ -99,8 +101,8 @@
         官方文档中只描述了以下行为：</p>
       <blockquote>This morphing happens after World Position Offset is applied but before the vertex is projected into clip space</blockquote>
       <p>如果材质中使用了类似 <code>Absolute World Position</code> 的节点，变形会影响 World Position。</p>
-      <p><code>World Position</code> 节点默认设置为 <code>Absolute World Position (Including Material Shader Offsets)</code>。
-        可以尝试将其设置为 <code>Absolute World Position (Excluding Material Shader Offsets)</code>。
+      <p><code>World Position</code> 节点默认设置为 <code>Absolute World Position (<b>Including</b> Material Shader Offsets)</code>。
+        可以尝试将其设置为 <code>Absolute World Position (<b>Excluding</b> Material Shader Offsets)</code>。
       </p>
 
       <h2>Child Actor Component 生成的子 Actor 与父 Actor 重叠导致物理模拟抽搐</h2>
