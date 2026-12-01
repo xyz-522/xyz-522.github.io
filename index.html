@@ -291,6 +291,13 @@
       background: var(--foreground);
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .section-nav .nav-tooltip,
+      .section-nav a::before {
+        transition: none;
+      }
+    }
+
     /* 首屏与头像 */
     main {
       position: relative;
