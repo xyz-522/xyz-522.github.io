@@ -103,6 +103,121 @@
       border: 0;
     }
 
+    .notes-toc {
+      position: fixed;
+      z-index: 2;
+      top: 9rem;
+      right: 1.5rem;
+      width: min(19rem, 32vw);
+      max-height: calc(100vh - 10rem);
+      max-height: calc(100dvh - 10rem);
+      overflow: auto;
+      border: 1px solid var(--border);
+      background: var(--card-background);
+      color: var(--foreground);
+      box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.2);
+    }
+
+    .notes-toc[hidden] {
+      display: none;
+    }
+
+    .notes-toc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .notes-toc-toggle {
+      display: grid;
+      width: 1.75rem;
+      height: 1.75rem;
+      place-items: center;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .notes-toc-toggle:hover,
+    .notes-toc-toggle:focus-visible {
+      border-color: var(--hover-border);
+    }
+
+    .notes-toc-toggle:focus-visible,
+    .notes-toc-item:focus-visible {
+      outline: 2px solid var(--focus-outline);
+      outline-offset: 2px;
+    }
+
+    .notes-toc-list {
+      display: grid;
+      gap: 0.15rem;
+      margin: 0;
+      padding: 0.5rem;
+      list-style: none;
+    }
+
+    .notes-toc-list[hidden] {
+      display: none;
+    }
+
+    .notes-toc-item {
+      width: 100%;
+      padding: 0.4rem 0.55rem;
+      border: 0;
+      border-left: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .notes-toc-item[data-level="3"] {
+      padding-left: 1.25rem;
+      font-size: 0.8125rem;
+    }
+
+    .notes-toc-item:hover {
+      background: var(--card-background);
+      color: var(--foreground);
+    }
+
+    .notes-toc-item[aria-current="location"] {
+      border-left-color: var(--foreground);
+      background: var(--card-background);
+      color: var(--foreground);
+      font-weight: 600;
+    }
+
+    :root[data-toc-collapsed="true"] .notes-toc-header {
+      border-bottom: 0;
+    }
+
+    @media (max-width: 48rem) {
+      .notes-toc {
+        right: 0.75rem;
+        width: min(17rem, 55vw);
+      }
+
+      .notes-toc-item {
+        font-size: 0.8125rem;
+      }
+
+      .notes-toc-item[data-level="3"] {
+        font-size: 0.75rem;
+      }
+    }
+
     :root[data-view="note"] .notes-list {
       display: none;
     }
@@ -147,10 +262,20 @@
     </section>
     <iframe class="note-frame" src="about:blank" title="笔记内容" data-en-title="Note content"></iframe>
   </main>
+  <nav class="notes-toc" aria-label="文章目录" data-en-aria-label="Table of contents" hidden>
+    <div class="notes-toc-header">
+      <span data-en="Contents">目录</span>
+      <button class="notes-toc-toggle" type="button" aria-expanded="true" aria-label="折叠目录" data-en-aria-label="Collapse table of contents">-</button>
+    </div>
+    <ol class="notes-toc-list"></ol>
+  </nav>
   <script>
     const notesPage = document.querySelector(".notes-page");
     const notesList = document.querySelector(".notes-list");
     const noteFrame = document.querySelector(".note-frame");
+    const notesToc = document.querySelector(".notes-toc");
+    const notesTocList = document.querySelector(".notes-toc-list");
+    const notesTocToggle = document.querySelector(".notes-toc-toggle");
     const noteCards = Array.from(notesList.querySelectorAll(".note-card[data-note-id]"));
     const notesById = new Map(noteCards.map((card) => [
       card.dataset.noteId,
@@ -162,6 +287,8 @@
     ]));
     const supportsFrameSizing = CSS.supports("frame-sizing: content-height");
     let resizeScheduled = false;
+    let activeTocId = null;
+    let tocUpdateScheduled = false;
 
     function sendNotesPageHeight() {
       window.parent.postMessage({
@@ -215,11 +342,113 @@
     function showNotesList() {
       document.documentElement.dataset.view = "list";
       noteFrame.dataset.noteId = "";
+      activeTocId = null;
+      notesToc.hidden = true;
+      notesTocList.replaceChildren();
       if (noteFrame.contentWindow.location.href !== "about:blank") {
         noteFrame.src = "about:blank";
       }
       window.parent.postMessage({ type: "notes-page:list-shown" }, "*");
       scheduleNotesPageHeight();
+    }
+
+    function renderNotesToc(headings) {
+      notesTocList.replaceChildren();
+      activeTocId = headings.length ? headings[0].id : null;
+
+      headings.forEach((heading) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.className = "notes-toc-item";
+        button.type = "button";
+        button.dataset.headingId = heading.id;
+        button.dataset.level = String(heading.level);
+        button.textContent = heading.text;
+        if (heading.id === activeTocId) button.setAttribute("aria-current", "location");
+        item.append(button);
+        notesTocList.append(item);
+      });
+
+      notesToc.hidden = headings.length === 0;
+      updateNotesTocActiveItem();
+      updateNotesTocPosition();
+    }
+
+    function getTopViewportTop(element) {
+      let top = element.getBoundingClientRect().top;
+      let currentWindow = element.ownerDocument.defaultView;
+      while (currentWindow && currentWindow !== currentWindow.top) {
+        const frame = currentWindow.frameElement;
+        if (!frame) break;
+        top += frame.getBoundingClientRect().top;
+        currentWindow = currentWindow.parent;
+      }
+      return top;
+    }
+
+    function updateNotesTocActiveItem() {
+      if (notesToc.hidden || document.documentElement.dataset.view !== "note") return;
+      const buttons = Array.from(notesTocList.querySelectorAll(".notes-toc-item"));
+      if (!buttons.length) return;
+
+      const marker = 9 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const isAtPageEnd = window.top.scrollY + window.top.innerHeight >=
+        window.top.document.documentElement.scrollHeight - 1;
+      const activeButton = isAtPageEnd
+        ? buttons[buttons.length - 1]
+        : buttons.reduce((current, button) => {
+          const heading = noteFrame.contentDocument.getElementById(button.dataset.headingId);
+          return heading && getTopViewportTop(heading) <= marker ? button : current;
+        }, buttons[0]);
+      activeTocId = activeButton.dataset.headingId;
+      buttons.forEach((button) => {
+        if (button.dataset.headingId === activeTocId) {
+          button.setAttribute("aria-current", "location");
+        } else {
+          button.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    function scheduleNotesTocUpdate() {
+      if (tocUpdateScheduled) return;
+      tocUpdateScheduled = true;
+      window.requestAnimationFrame(() => {
+        tocUpdateScheduled = false;
+        updateNotesTocPosition();
+        updateNotesTocActiveItem();
+      });
+    }
+
+    function updateNotesTocPosition() {
+      const top = 9 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      if (window.frameElement) {
+        const frameTop = window.frameElement.getBoundingClientRect().top;
+        notesToc.style.top = `${top - frameTop}px`;
+      }
+      notesToc.style.maxHeight = `${Math.max(0, window.top.innerHeight - top - 16)}px`;
+    }
+
+    function scrollToTocHeading(id) {
+      const heading = noteFrame.contentDocument.getElementById(id);
+      if (!heading) return;
+      const targetTop = getTopViewportTop(heading);
+      const targetOffset = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth";
+      window.top.scrollBy({ top: targetTop - targetOffset, behavior });
+      activeTocId = id;
+      scheduleNotesTocUpdate();
+    }
+
+    function syncNotesTocToggleLabel() {
+      const collapsed = document.documentElement.dataset.tocCollapsed === "true";
+      const language = document.documentElement.dataset.lang;
+      const label = collapsed
+        ? (language === "en" ? "Expand table of contents" : "展开目录")
+        : (language === "en" ? "Collapse table of contents" : "折叠目录");
+      notesTocToggle.setAttribute("aria-label", label);
     }
 
     window.addEventListener("message", (event) => {
@@ -234,6 +463,7 @@
         if (message && message.type === "language:change" &&
             (message.language === "zh" || message.language === "en")) {
           applyPageLanguage(message.language);
+          syncNotesTocToggleLabel();
           sendNotesToParent();
           noteFrame.contentWindow.postMessage({ type: "language:change", language: message.language }, "*");
           return;
@@ -260,14 +490,42 @@
         scheduleNotesPageHeight();
         return;
       }
+      if (message.type === "note-page:headings" &&
+          message.noteId === noteFrame.dataset.noteId &&
+          document.documentElement.dataset.view === "note" &&
+          Array.isArray(message.headings)) {
+        const headings = message.headings.filter((heading) =>
+          heading && typeof heading.id === "string" && typeof heading.text === "string" &&
+          (heading.level === 2 || heading.level === 3)
+        );
+        renderNotesToc(headings);
+        return;
+      }
       if (message.type !== "note-page:opened" || typeof message.id !== "string" ||
           !notesById.has(message.id)) return;
 
       document.documentElement.dataset.view = "note";
       noteFrame.dataset.noteId = message.id;
       noteFrame.title = notesById.get(message.id).card.querySelector("h2").textContent.trim();
+      updateNotesTocPosition();
       window.parent.postMessage({ type: "notes-page:note-opened", id: message.id }, "*");
       scheduleNotesPageHeight();
+    });
+
+    notesTocToggle.addEventListener("click", () => {
+      const collapsed = document.documentElement.dataset.tocCollapsed !== "true";
+      document.documentElement.dataset.tocCollapsed = String(collapsed);
+      notesTocList.hidden = collapsed;
+      notesTocToggle.textContent = collapsed ? "+" : "-";
+      notesTocToggle.setAttribute("aria-expanded", String(!collapsed));
+      syncNotesTocToggleLabel();
+    });
+
+    notesTocList.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest(".notes-toc-item[data-heading-id]");
+      if (!button || !notesTocList.contains(button)) return;
+      scrollToTocHeading(button.dataset.headingId);
     });
 
     notesList.addEventListener("click", (event) => {
@@ -287,6 +545,12 @@
     });
     new ResizeObserver(scheduleNotesPageHeight).observe(notesPage);
     window.addEventListener("resize", scheduleNotesPageHeight);
+    window.addEventListener("scroll", scheduleNotesTocUpdate, { passive: true });
+    window.parent.addEventListener("scroll", scheduleNotesTocUpdate, { passive: true });
+    window.top.addEventListener("scroll", scheduleNotesTocUpdate, { passive: true });
+    window.addEventListener("resize", scheduleNotesTocUpdate);
+    window.parent.addEventListener("resize", scheduleNotesTocUpdate);
+    window.top.addEventListener("resize", scheduleNotesTocUpdate);
     sendNotesToParent();
     scheduleNotesPageHeight();
   </script>
