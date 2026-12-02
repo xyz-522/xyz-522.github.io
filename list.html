@@ -8,6 +8,7 @@
     const listPageParameters = new URLSearchParams(window.location.search);
     const requestedListTheme = listPageParameters.get("theme");
     const requestedListLanguage = listPageParameters.get("lang");
+    const requestedListNoteId = listPageParameters.get("note");
 
     // ===== 本地偏好读写 =====
     function readListPreference(key) {
@@ -851,6 +852,7 @@
     let currentApplicationsFilter = null;
     let currentBookmarkFilter = null;
     let activeNoteId = null;
+    let requestedNoteNavigationHandled = false;
     const noteIds = new Set();
     let activeProjectSection = null;
     let projectSectionPositions = [];
@@ -1110,6 +1112,15 @@
         notesSubnavItems.append(button);
       });
       if (!noteIds.has(activeNoteId)) activeNoteId = null;
+
+      if (!requestedNoteNavigationHandled && requestedListNoteId !== null) {
+        requestedNoteNavigationHandled = true;
+        if (noteIds.has(requestedListNoteId)) {
+          navigateToNote(requestedListNoteId, false);
+        } else {
+          console.warn(`Ignoring unknown note parameter "${requestedListNoteId}".`);
+        }
+      }
     }
 
     function setActiveNote(id) {
