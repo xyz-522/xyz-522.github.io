@@ -346,6 +346,7 @@
     const notesTocList = document.querySelector(".notes-toc-list");
     const notesTocContent = document.querySelector(".notes-toc-content");
     const notesTocToggle = document.querySelector(".notes-toc-toggle");
+    const notesTocCollapsedPreferenceKey = "xyz-notes-toc-collapsed";
     if (window.top !== window) {
       window.top.document.body.append(window.top.document.adoptNode(notesToc));
     }
@@ -364,6 +365,48 @@
     let tocUpdateScheduled = false;
     let tocScrollUpdatePending = false;
     let tocScrollAnimationFrame = 0;
+
+    function readNotesTocCollapsedPreference() {
+      let saved;
+      try {
+        saved = window.localStorage.getItem(notesTocCollapsedPreferenceKey);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "SecurityError") {
+          console.error(`Unable to read saved preference "${notesTocCollapsedPreferenceKey}".`, error);
+          return false;
+        }
+        throw error;
+      }
+
+      if (saved === null) return false;
+      if (saved === "true") return true;
+      if (saved === "false") return false;
+
+      console.warn(`Ignoring invalid saved preference "${notesTocCollapsedPreferenceKey}".`);
+      return false;
+    }
+
+    function saveNotesTocCollapsedPreference(collapsed) {
+      try {
+        window.localStorage.setItem(notesTocCollapsedPreferenceKey, String(collapsed));
+      } catch (error) {
+        if (error instanceof DOMException &&
+            (error.name === "SecurityError" || error.name === "QuotaExceededError")) {
+          console.error(`Unable to save preference "${notesTocCollapsedPreferenceKey}".`, error);
+          return;
+        }
+        throw error;
+      }
+    }
+
+    function setNotesTocCollapsed(collapsed, shouldSave = false) {
+      notesToc.classList.toggle("is-collapsed", collapsed);
+      notesTocContent.inert = collapsed;
+      notesTocContent.setAttribute("aria-hidden", String(collapsed));
+      notesTocToggle.setAttribute("aria-expanded", String(!collapsed));
+      syncNotesTocToggleLabel();
+      if (shouldSave) saveNotesTocCollapsedPreference(collapsed);
+    }
 
     function sendNotesPageHeight() {
       window.parent.postMessage({
@@ -632,11 +675,7 @@
 
     notesTocToggle.addEventListener("click", () => {
       const collapsed = !notesToc.classList.contains("is-collapsed");
-      notesToc.classList.toggle("is-collapsed", collapsed);
-      notesTocContent.inert = collapsed;
-      notesTocContent.setAttribute("aria-hidden", String(collapsed));
-      notesTocToggle.setAttribute("aria-expanded", String(!collapsed));
-      syncNotesTocToggleLabel();
+      setNotesTocCollapsed(collapsed, true);
     });
 
     notesToc.addEventListener("pointerdown", cancelNotesTocScroll);
@@ -670,6 +709,7 @@
     window.addEventListener("resize", scheduleNotesPageHeight);
     window.top.addEventListener("scroll", () => scheduleNotesTocUpdate(true), { passive: true });
     window.top.addEventListener("resize", scheduleNotesTocUpdate);
+    setNotesTocCollapsed(readNotesTocCollapsedPreference());
     syncNotesTocLanguage();
     sendNotesToParent();
     scheduleNotesPageHeight();
