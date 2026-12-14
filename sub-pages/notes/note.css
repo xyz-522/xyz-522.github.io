@@ -195,3 +195,19 @@ body {
   color: var(--foreground);
   font-weight: 700;
 }
+
+.note-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+}
+
+.note-content .note-ratio-preview {
+  width: 100%;
+  max-width: 780px;
+}
+
+:root[data-theme="light"] .note-content [note-img-invert-on-light] {
+  filter: invert(1);
+}
