@@ -171,3 +171,27 @@ body {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+.note-content table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+.note-content th,
+.note-content td {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.note-content thead th,
+.note-content tr:first-child th {
+  background: var(--surface);
+  color: var(--foreground);
+  font-weight: 700;
+}
