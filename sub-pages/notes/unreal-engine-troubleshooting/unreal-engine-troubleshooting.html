@@ -23,7 +23,7 @@
       <h1 data-en="Unreal Engine Troubleshooting">虚幻引擎疑难杂症</h1>
 
       <header>
-        <p><time datetime="2026-11-27">2026年11月27日</time> 创建 / <time datetime="2026-11-27">2026年11月27日</time> 最后修改
+        <p><time datetime="2026-11-27">2026年11月27日</time> 创建 / <time datetime="2026-12-20">2026年12月20日</time> 最后修改
           <a class="note-link" target="_blank" rel="noopener noreferrer license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> xyz (<a class="note-link" href="mailto:xyz.dev._@outlook.com">xyz.dev._@outlook.com</a>)
         </p>
       </header>
@@ -178,6 +178,29 @@
         <p><b>在 UE 5.7 中测试：</b>
         如果需要尺寸小于 <code>100</code> 的 Widget，可以先将 Widget 尺寸设置为大于 <code>100</code>，再使用 <code>ScaleBox</code> 缩放回所需大小，即可正常渲染。
       </p>
+
+      <h2>使用 Lumen 时，光源产生的阴影边缘有锯齿</h2>
+      <p>没有找到彻底的解决办法。</p>
+      <ol>
+        <li>可以增大光源的 <code>Source Radius</code> 和 <code>Soft Source Radius</code> 来掩盖这个问题。</li>
+        <li>对于聚光灯（<code>Spot Light</code>），光照角度和范围越大，锯齿越明显。可以使用点光源配合 <code>IES Profile</code> 和 <code>Light Function</code> 模拟聚光灯来缓解此问题，但点光源的开销大于聚光灯。</li>
+      </ol>
+
+      <h2>打包的游戏崩溃，报错与 D3D12 有关的 LowLevelFatalError</h2>
+      <p><img src="d3d12-fatal-error.png" alt="D3D12 相关的 LowLevelFatalError 报错截图"></p>
+      <p>某些设备上 <code>DX12</code> 可能无法启动，可以在启动参数中加入 <code>-dx11</code>，使游戏使用 <code>DX11</code> 启动。</p>
+      <p>使用 <code>DX11</code> 时无法使用 <code>Nanite</code> 等功能，<code>Nanite</code> 网格体会使用回退版本。可以在网格体资产上设置回退相关参数，例如 <code>Minimum LOD</code> 或 <code>FallbackPercentTriangles</code>。</p>
+
+      <h2>打包的不同 Shipping 版本使用相同的存档文件</h2>
+      <p>使用同一个工程分别打包 Demo 和正式版时，由于工程名称相同，Shipping 版本会使用同一个存档目录（<code>%USERPROFILE%/AppData/Local/%PROJECTNAME%/Saved</code>），导致存档冲突。</p>
+      <p>可以在游戏启动参数中添加 <code>-saveddirsuffix</code>，为存档目录添加后缀。例如：</p>
+      <ul>
+        <li>原项目名：<code>MyGame</code></li>
+        <li>默认存档路径：<code>...\AppData\Local\MyGame\Saved</code></li>
+        <li>启动参数：<code>-saveddirsuffix=Demo</code></li>
+        <li>新存档路径：<code>...\AppData\Local\MyGame\Saved_Demo</code></li>
+      </ul>
+      <p>来源：<a class="note-link" target="_blank" rel="noopener noreferrer" href="https://qiita.com/suittizihou/items/00c5f98d637d09c660a4">https://qiita.com/suittizihou/items/00c5f98d637d09c660a4</a></p>
     </article>
   </main>
   <script src="../note.js"></script>
