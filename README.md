@@ -2,6 +2,8 @@
 
 [简体中文](README.zh-CN.md)
 
+[Visit the website](https://xyz-522.github.io)
+
 A personal website featuring a profile page and a browsable collection of projects, links, notes, and media.
 
 ## Pages
