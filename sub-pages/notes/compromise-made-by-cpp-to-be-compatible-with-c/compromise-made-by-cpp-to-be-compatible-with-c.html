@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN" data-note-id="compromise-made-by-cpp-to-be-compatible-with-c">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="../../theme.js"></script>
+  <script src="../../language.js"></script>
+  <title data-en="Compromise made by C++ to be compatible with C - xyz">C++ 为了兼容 C 做出的妥协 - xyz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../note.css">
+  <script src="../../embedded-scroll.js"></script>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b9f841e4401c4e7ea1c308d8ab068743"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+  <main class="note-content">
+    <article>
+
+      <h1 data-en="Compromise made by C++ to be compatible with C">C++ 为了兼容 C 做出的妥协</h1>
+
+      <header>
+        <p><time datetime="2026-12-24">2026年12月24日</time> 创建 / <time datetime="2026-12-24">2026年12月24日</time> 最后修改
+          <a class="note-link" target="_blank" rel="noopener noreferrer license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> xyz (<a class="note-link" href="mailto:xyz.dev._@outlook.com">xyz.dev._@outlook.com</a>)
+        </p>
+      </header>
+
+      <p>在使用 C++ 时，经常会看到一些语法和用法难以理解。这些用法看起来缺乏统一性，甚至与常规逻辑相悖。
+        C++ 最初是 C 语言的扩展。后来两者沿着各自的方向发展出了不同的特性，但 C++ 早期为了兼容 C 语言而保留的部分仍然存在。许多看似奇怪的规则，追根溯源后并没有深层的设计目的，而只是兼容性遗留下来的产物。</p>
+
+      <h2 data-en="Function Pointers">函数指针</h2>
+      <p>普通函数和静态成员函数可以直接使用函数名隐式转换为函数指针，也可以在函数名之前加上 <code>&amp;</code>，以更明确地表示取址：</p>
+<pre><code>void func() {}
+
+// 均合法
+auto a = func;
+auto b = &amp;func;</code></pre>
+
+      <p>对于类的非静态成员函数，<code>&amp;</code> 则是必需的：</p>
+<pre><code>class f
+{
+    void func();
+};
+
+// 正确
+auto a = &amp;f::func;
+
+// 错误
+auto b = f::func;
+
+</code></pre>
+
+      <p>函数名称可以隐式转换为函数指针的行为是从 C 语言继承而来。
+        C 语言没有成员函数，所以不需要进行更复杂的处理。
+      而 C++ 没有<b>成员函数</b>类型，只有<b>成员函数指针</b>类型，不存在隐式转换行为，因而不能省略 <code>&amp;</code>。</p>
+        <p>对 C++ 来说，任何时候都可以使用 <code>&amp;</code> 显式获取函数地址。
+          但为了保持兼容性，C++ 保留了允许省略 <code>&amp;</code> 的隐式转换写法。</p>
+
+      <h2 data-en="Enumeration Scope">枚举值的作用域</h2>
+      <p>枚举值会进入外层作用域。因此，下面的代码会因为名称冲突而报错：</p>
+<pre><code>enum CursorDirection { kLeft, kRight };
+enum PoliticalOrientation { kLeft, kRight }; // 错误：kLeft 和 kRight 重定义</code></pre>
+
+      <p>这种行为在强调封装性的 C++ 中显得不够自然，它是 C++ 为兼容 C 语言而继承下来的。</p>
+
+      <blockquote>在 C 语言中，一个枚举类型本质上是一组具名整数常量。<br/>
+        为了让这些常量易于使用，最直接的做法，就是将它们的名称暴露在定义枚举的作用域中。<br/>
+      这样可以像使用普通全局变量一样直接写 <code>RED</code>，而不必始终写成 <code>Color::RED</code>。</blockquote>
+
+      <p>后来，C++ 引入了 <code>enum class</code>，为枚举值提供了仅限枚举类型内部可见的作用域：</p>
+<pre><code>enum class CursorDirection { kLeft, kRight };
+enum class PoliticalOrientation { kLeft, kRight }; // 正确</code></pre>
+
+      <p>值得一提的是，在 Godot 4.4 中，C++ GDExtension 对 <code>enum class</code> 的支持仍然不够完善；较稳妥的写法仍然是只使用普通的 <code>enum</code>。</p>
+
+      <h2 data-en="static"><code>static</code> 关键字</h2>
+      <p><code>static</code> 的一种作用，是为变量或函数赋予内部链接，简单来说就是限制在当前的 <code>.cpp</code> 文件内，使它们不能被其他翻译单元调用：</p>
+<pre><code>// a.cpp
+static int func() { return 0; }
+
+// b.cpp
+static int func() { return 1; } // 正确</code></pre>
+
+      <p>该作用是从 C 语言继承而来的。而在 C++ 中，<code>static</code> 还可以用于改变对象的生命周期，或表示属于整个类的成员：</p>
+<pre><code>void func()
+{
+    static int a = 0; // 函数返回后不会释放；再次调用时保留上次的值
+    ++a;
+}
+
+class c
+{
+  // 所有实例共享这个值
+    static int b = 0; // C++ 17 及之后可以省略 = 0 （行内静态成员）
+};</code></pre>
+
+      <p>C 语言中的 <code>static</code> 和 C++ 中的 <code>static</code> 同时存在，使其含义显得相当混乱。
+        C++ 添加了匿名命名空间，可以替代从 C 语言继承而来的 <code>static</code> 语义。但出于兼容性的考虑，废弃全局 <code>static</code> 的方案最终被撤销了。</p>
+      
+        <blockquote>
+          <p><a class="note-link" target="_blank" rel="noopener noreferrer license" href="https://www.open-std.org/Jtc1/sc22/wg21/docs/papers/2008/n2564.html#11">https://www.open-std.org/Jtc1/sc22/wg21/docs/papers/2008/n2564.html#11</a></p>
+          <p>The decision to deprecate global static should be reversed.</p>
+          <ol>
+            <li>We cannot deprecate static because it is an important part of C and to abandon it would make C++ unnecessarily incompatible with C.</li>
+            <li>Because templates may be instantiated on members of unnamed namespaces, some compilation systems may place such symbols in the global linker space, which could place a significant burden on the linker. Without static, programmers have no mechanism to avoid the burden.</li>
+          </ol>
+        </blockquote>
+
+    </article>
+  </main>
+  <script src="../note.js"></script>
+</body>
+</html>
