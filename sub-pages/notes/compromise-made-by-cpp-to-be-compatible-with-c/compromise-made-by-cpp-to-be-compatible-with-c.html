@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="../../theme.js"></script>
   <script src="../../language.js"></script>
-  <title data-en="Compromise made by C++ to be compatible with C - xyz">C++ 为了兼容 C 做出的妥协 - xyz</title>
+  <title data-en="Compromise Made by C++ to Be Compatible with C - xyz">C++ 为了兼容 C 做出的妥协 - xyz</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
   <main class="note-content">
     <article>
 
-      <h1 data-en="Compromise made by C++ to be compatible with C">C++ 为了兼容 C 做出的妥协</h1>
+      <h1 data-en="Compromise Made by C++ to Be Compatible with C">C++ 为了兼容 C 做出的妥协</h1>
 
       <header>
         <p><time datetime="2026-12-24">2026年12月24日</time> 创建 / <time datetime="2026-12-24">2026年12月24日</time> 最后修改
@@ -30,7 +30,7 @@
       <p>在使用 C++ 时，经常会看到一些语法和用法难以理解。这些用法看起来缺乏统一性，甚至与常规逻辑相悖。
         C++ 最初是 C 语言的扩展。后来两者沿着各自的方向发展出了不同的特性，但 C++ 早期为了兼容 C 语言而保留的部分仍然存在。许多看似奇怪的规则，追根溯源后并没有深层的设计目的，而只是兼容性遗留下来的产物。</p>
 
-      <h2 data-en="Function Pointers">函数指针</h2>
+      <h2>函数指针</h2>
       <p>普通函数和静态成员函数可以直接使用函数名隐式转换为函数指针，也可以在函数名之前加上 <code>&amp;</code>，以更明确地表示取址：</p>
 <pre><code>void func() {}
 
@@ -58,7 +58,7 @@ auto b = f::func;
         <p>对 C++ 来说，任何时候都可以使用 <code>&amp;</code> 显式获取函数地址。
           但为了保持兼容性，C++ 保留了允许省略 <code>&amp;</code> 的隐式转换写法。</p>
 
-      <h2 data-en="Enumeration Scope">枚举值的作用域</h2>
+      <h2>枚举值的作用域</h2>
       <p>枚举值会进入外层作用域。因此，下面的代码会因为名称冲突而报错：</p>
 <pre><code>enum CursorDirection { kLeft, kRight };
 enum PoliticalOrientation { kLeft, kRight }; // 错误：kLeft 和 kRight 重定义</code></pre>
@@ -75,7 +75,7 @@ enum class PoliticalOrientation { kLeft, kRight }; // 正确</code></pre>
 
       <p>值得一提的是，在 Godot 4.4 中，C++ GDExtension 对 <code>enum class</code> 的支持仍然不够完善；较稳妥的写法仍然是只使用普通的 <code>enum</code>。</p>
 
-      <h2 data-en="static"><code>static</code> 关键字</h2>
+      <h2><code>static</code> 关键字</h2>
       <p><code>static</code> 的一种作用，是为变量或函数赋予内部链接，简单来说就是限制在当前的 <code>.cpp</code> 文件内，使它们不能被其他翻译单元调用：</p>
 <pre><code>// a.cpp
 static int func() { return 0; }
