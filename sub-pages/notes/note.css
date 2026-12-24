@@ -168,6 +168,7 @@ body {
 }
 
 .note-content blockquote {
+  position: relative;
   margin: 1rem 0;
   padding: 0.85rem 1rem;
   border-left: 3px solid var(--quote-border);
@@ -179,6 +180,36 @@ body {
 
 .note-content blockquote p {
   margin: 0;
+}
+
+.note-content blockquote:has(.quote-source) {
+  padding-bottom: 3.25rem;
+}
+
+.note-content blockquote .quote-source {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--code-border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--link);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.note-content blockquote .quote-source:hover {
+  border-color: var(--link);
+}
+
+.note-content blockquote .quote-source:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 
 .note-link {

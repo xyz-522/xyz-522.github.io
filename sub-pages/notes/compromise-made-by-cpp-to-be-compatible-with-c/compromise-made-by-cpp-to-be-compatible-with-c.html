@@ -100,12 +100,12 @@ class c
         C++ 添加了匿名命名空间，可以替代从 C 语言继承而来的 <code>static</code> 语义。但出于兼容性的考虑，废弃全局 <code>static</code> 的方案最终被撤销了。</p>
       
         <blockquote>
-          <p><a class="note-link" target="_blank" rel="noopener noreferrer license" href="https://www.open-std.org/Jtc1/sc22/wg21/docs/papers/2008/n2564.html#11">https://www.open-std.org/Jtc1/sc22/wg21/docs/papers/2008/n2564.html#11</a></p>
           <p>The decision to deprecate global static should be reversed.</p>
           <ol>
             <li>We cannot deprecate static because it is an important part of C and to abandon it would make C++ unnecessarily incompatible with C.</li>
             <li>Because templates may be instantiated on members of unnamed namespaces, some compilation systems may place such symbols in the global linker space, which could place a significant burden on the linker. Without static, programmers have no mechanism to avoid the burden.</li>
           </ol>
+          <p><a class="quote-source" target="_blank" rel="noopener noreferrer license" href="https://www.open-std.org/Jtc1/sc22/wg21/docs/papers/2008/n2564.html#11">来源：C++ 标准提案 N2564</a></p>
         </blockquote>
 
     </article>
